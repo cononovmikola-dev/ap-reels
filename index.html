@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Actual Pool — Рілси</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AP Рілси">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --bg:#0A0A0A; --g:#181818; --line:#2a2a2a; --w:#F2F0E9; --lime:#C8FF00; --dim:#8a8a84; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--w); font: 16px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px 120px; }
+  h1 { font-size: 26px; margin: 4px 0 2px; letter-spacing: -0.02em; }
+  h1 b { color: var(--lime); }
+  .sub { color: var(--dim); font-size: 14px; margin-bottom: 18px; }
+  .card { background: var(--g); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--lime); margin: 0 0 10px; }
+  label { display:block; font-size: 13px; color: var(--dim); margin: 8px 0 4px; }
+  input[type=text], input[type=number], select { width: 100%; background: #0f0f0f; color: var(--w); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; font-size: 16px; outline: none; }
+  input:focus, select:focus { border-color: var(--lime); }
+  .row { display:flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .track { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+  .track:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .tn { font-weight: 700; color: var(--lime); font-size: 18px; margin-bottom: 4px; display:flex; justify-content: space-between; align-items: center; }
+  .seg { display:flex; background:#0f0f0f; border:1px solid var(--line); border-radius: 12px; padding: 3px; }
+  .seg button { flex:1; background: none; border: 0; color: var(--dim); padding: 10px; border-radius: 9px; font-size: 15px; font-weight: 600; }
+  #tpl { flex-wrap: wrap; } #tpl button { flex: 1 0 30%; }
+  .seg button.on { background: var(--lime); color: #0A0A0A; }
+  .file { display:flex; align-items:center; gap:8px; }
+  .file label.btn { margin:0; flex: none; }
+  .file span { font-size: 13px; color: var(--dim); overflow:hidden; text-overflow: ellipsis; white-space: nowrap; flex:1; }
+  .btn { display:inline-block; background:#0f0f0f; border: 1px solid var(--line); color: var(--w); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; }
+  .x { background:none; border:0; color: var(--dim); font-size: 13px; padding: 4px; }
+  input[type=file] { display:none; }
+  input[type=range] { width: 100%; accent-color: var(--lime); height: 30px; }
+  .stage { position: relative; width: 100%; aspect-ratio: 9/16; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--line); }
+  canvas { width: 100%; height: 100%; display:block; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: rgba(10,10,10,.92);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); display:flex; gap: 10px; justify-content: center; }
+  .bar button { max-width: 270px; flex: 1; border: 0; border-radius: 14px; padding: 15px; font-size: 16px; font-weight: 700; }
+  .play { background: #222; color: var(--w); }
+  .rec { background: var(--lime); color: #0A0A0A; }
+  .bar button:disabled { opacity: .5; }
+  .status { text-align:center; font-size: 14px; color: var(--dim); min-height: 20px; margin: 10px 0; }
+  .done { display:none; flex-direction: column; gap: 10px; }
+  .done.show { display:flex; }
+  .done button, .done a { text-align:center; text-decoration: none; border: 0; border-radius: 14px; padding: 15px; font-size: 16px; font-weight: 700; background: var(--lime); color:#0A0A0A; }
+  .done a { background: #222; color: var(--w); }
+  .hint { font-size: 13px; color: var(--dim); }
+  .add { width:100%; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Рілси <b>Actual Pool</b></h1>
+  <div class="sub">Впиши треки, вибери фон і звук. Відео збережеться в галерею.</div>
+
+  <div class="card" id="savesCard">
+    <h2>Мої рілси</h2>
+    <button class="btn add" id="saveReel" style="margin-top:0">💾 Зберегти цей рілс</button>
+    <div id="saves"></div>
+    <div class="hint" style="margin-top:6px">Зберігаються тексти, налаштування і звук. Фонові відео треба вибрати знову.</div>
+  </div>
+
+  <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+  <div class="status" id="status"></div>
+  <div class="done" id="done">
+    <button id="share">Зберегти відео</button>
+    <a id="dl" download>Завантажити файл</a>
+  </div>
+
+  <div class="card">
+    <h2>Шаблон</h2>
+    <div class="seg" id="tpl"><button data-v="top" class="on">Топ</button><button data-v="new">Новинки</button><button data-v="day">Трек дня</button><button data-v="battle">Батл</button><button data-v="guess">Вгадай</button></div>
+    <div class="hint" id="tplHint" style="margin-top:8px"></div>
+    <label>Формат</label>
+    <div class="seg" id="fmt"><button data-v="916" class="on">9:16 Рілс</button><button data-v="45">4:5 Стрічка</button><button data-v="11">1:1</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Заголовок</h2>
+    <div class="row">
+      <div><label>Жанр</label><input type="text" id="genre" value="Afro House"></div>
+      <div><label>Період</label><input type="text" id="period" value="Цього тижня"></div>
+    </div>
+    <div id="topOnly">
+    <label>Показ треків</label>
+    <div class="seg" id="mode"><button data-v="one" class="on">По одному</button><button data-v="all">Одразу всі</button></div>
+    </div>
+    <label>Посилання на бота в кінці</label>
+    <div class="seg" id="cta"><button data-v="0" class="on">Без посилання</button><button data-v="1">Показати</button></div>
+    <div class="row">
+      <div><label>Секунд на трек (для всіх)</label>
+        <select id="slot"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option><option>25</option><option>30</option></select></div>
+      <div class="topOnly"><label>Порядок</label>
+        <select id="order"><option value="down" selected>Від №3 до №1</option><option value="up">Від №1 до №3</option></select></div>
+    </div>
+    <label>Авто-старт: що перед дропом</label>
+    <select id="lead"><option value="0">Одразу з дропу</option><option value="1" selected>1 такт розгону (~2 с)</option><option value="2">2 такти (~4 с)</option><option value="4">4 такти (~8 с)</option></select>
+  </div>
+
+  <div class="card">
+    <h2>Треки</h2>
+    <label class="btn add" for="multiAf" style="text-align:center;margin:0 0 12px">🎵 Вибрати кілька треків одразу</label>
+    <input type="file" id="multiAf" multiple>
+    <div id="tracks"></div>
+    <button class="btn add" id="addT">+ Додати трек</button>
+    <div class="hint" style="margin-top:8px">Звук до треку необов'язковий. «З секунди» — звідки почати шматок (наприклад, з дропу).</div>
+  </div>
+
+  <div class="card">
+    <h2>Опис під рілс</h2>
+    <div class="seg" id="descFor"><button data-v="ig" class="on">Instagram</button><button data-v="tg">Telegram</button></div>
+    <textarea id="desc" rows="9" style="width:100%;margin-top:10px;background:#0f0f0f;color:var(--w);border:1px solid var(--line);border-radius:12px;padding:12px;font:15px/1.4 -apple-system,system-ui,sans-serif"></textarea>
+    <button class="btn add" id="copyDesc">📋 Скопіювати опис</button>
+    <div class="hint" id="copyHint" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Фон</h2>
+    <label class="btn add" for="bgFile" style="text-align:center;margin:0">🎬 Додати відео (можна кілька)</label>
+    <input type="file" id="bgFile" accept="video/*" multiple>
+    <div id="clipList"></div>
+    <div id="clipOpts">
+      <label>Коли міняти кліп</label>
+      <div class="seg" id="clipMode"><button data-v="track" class="on">З кожним треком</button><button data-v="seq">По черзі</button></div>
+    </div>
+    <label>Як вписати відео</label>
+    <div class="seg" id="fit"><button data-v="fill" class="on">На весь екран</button><button data-v="blur">Повністю + розмиття</button></div>
+    <label>Наближення <span id="zoomV"></span></label><input type="range" min="100" max="250" step="1" data-s="zoom">
+    <label>Зсув вліво / вправо</label><input type="range" min="-100" max="100" step="1" data-s="shiftX">
+    <label>Зсув вгору / вниз</label><input type="range" min="-100" max="100" step="1" data-s="shiftY">
+    <button class="btn" id="bgReset" style="margin-top:10px">Скинути кадр</button>
+    <div class="hint" style="margin-top:8px">Знімай свій сет або бери відео, на яке маєш права.</div>
+  </div>
+</main>
+
+<div class="bar">
+  <button class="play" id="play">▶ Переглянути</button>
+  <button class="rec" id="rec">Зробити відео</button>
+</div>
+
+<div id="vids" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;overflow:hidden"></div>
+
+<script>
+const LOGO = new Image(); LOGO.src = "data:image/png;base64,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";
+const LIME = "#C8FF00", WHITE = "#F2F0E9";
+const SANS = '-apple-system, "SF Pro Display", system-ui, Roboto, sans-serif';
+const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+const W = 1080, H = 1920, INTRO = 0.6, REVEAL = 3; // W×H = layout space
+let CW = 1080, CH = 1920; // real canvas size (depends on the format)
+function applyFmt() {
+  CH = { 916: 1920, 45: 1350, 11: 1080 }[state.fmt || "916"]; CW = 1080;
+  if (cv.height !== CH) cv.height = CH;
+  document.querySelector(".stage").style.aspectRatio = `${CW}/${CH}`;
+  document.querySelectorAll("#fmt button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.fmt || "916")));
+}
+const NEED = { day: 1, battle: 2, guess: 1 };
+const TPL_HINT = {
+  top: "Топ від 1 до 5 треків, відлік від №3 до №1.",
+  new: "Від 5 до 8 свіжих треків швидким списком, по 2–3 секунди кожен.",
+  day: "Один трек на весь екран — новинка чи бомба тижня.",
+  battle: "Два треки по черзі, в кінці «Пиши A або B». Збирає коментарі.",
+  guess: "Трек грає без назви з таймером, у кінці назва відкривається.",
+};
+const OUTRO = () => {
+  const cta = state.cta ? 1.5 : 0;
+  if (state.tpl === "guess") return REVEAL + 0.6 + cta;
+  if (state.tpl === "battle") return 2.2 + cta;
+  return state.cta ? 2.5 : 1.0;
+};
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const clips = []; // { url, name, from, el }
+let bgActive = -1;
+const $ = (id) => document.getElementById(id);
+
+/* ---------- state ---------- */
+const DEF = [
+  { artist: "Artist", title: "Track #1", meta: "" },
+  { artist: "Artist", title: "Track #2", meta: "" },
+  { artist: "Artist", title: "Track #3", meta: "" },
+];
+let state = { tpl: "top", genre: "Afro House", period: "Цього тижня", mode: "one", slot: 4, order: "down", tracks: DEF, fit: "fill", zoom: 100, shiftX: 0, shiftY: 0 };
+try { const s = JSON.parse(localStorage.getItem("ap-reel") || "null"); if (s) state = { ...state, ...s }; } catch (e) {}
+state.tpl ||= "top";
+const audio = []; // per-track { buf, name }
+
+const used = () => NEED[state.tpl] || Math.min(state.tracks.length, state.tpl === "new" ? 8 : 5);
+function ensureTracks() { const k = NEED[state.tpl] || (state.tpl === "new" ? 5 : 1); while (state.tracks.length < k) state.tracks.push({ artist: "Artist", title: `Track #${state.tracks.length + 1}`, meta: "" }); }
+const save = () => { try { localStorage.setItem("ap-reel", JSON.stringify(state)); } catch (e) {} };
+
+function renderForm() {
+  ensureTracks();
+  document.querySelectorAll("#tpl button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.tpl || "top")));
+  $("tplHint").textContent = TPL_HINT[state.tpl || "top"];
+  const isTop = (state.tpl || "top") === "top", isList = isTop || state.tpl === "new";
+  $("topOnly").style.display = isList ? "" : "none";
+  document.querySelectorAll(".topOnly").forEach(el => el.style.visibility = isTop ? "" : "hidden");
+  $("genre").value = state.genre; $("period").value = state.period;
+  $("slot").value = String(state.slot); $("order").value = state.order; $("lead").value = String(state.lead ?? 1);
+  document.querySelectorAll("#mode button").forEach(b => b.classList.toggle("on", b.dataset.v === state.mode));
+  document.querySelectorAll("#fit button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.fit || "fill")));
+  document.querySelectorAll("input[data-s]").forEach(r => { r.value = state[r.dataset.s] ?? (r.dataset.s === "zoom" ? 100 : 0); });
+  $("zoomV").textContent = `${state.zoom || 100}%`;
+  document.querySelectorAll("#cta button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.cta ? "1" : "0")));
+  const box = $("tracks"); box.innerHTML = "";
+  state.tracks.slice(0, used()).forEach((t, i) => {
+    const d = document.createElement("div"); d.className = "track";
+    const lab = state.tpl === "battle" ? (i ? "B" : "A") : NEED[state.tpl] ? "Трек" : `№${i + 1}`;
+    d.innerHTML = `
+      <div class="tn">${lab}<span>${used() > 1 && i > 0 ? `<button class="x" data-up="${i}">↑ Вище</button>` : ""}${isList && state.tracks.length > 1 ? `<button class="x" data-del="${i}">Видалити</button>` : ""}</span></div>
+      <div class="row"><div><label>Артист</label><input type="text" data-k="artist" data-i="${i}"></div>
+      <div><label>Назва</label><input type="text" data-k="title" data-i="${i}"></div></div>
+      <label>Підпис (необов'язково, напр. «122 BPM»)</label><input type="text" data-k="meta" data-i="${i}">
+      <label>Звук</label>
+      <div class="file"><label class="btn" for="af${i}">Вибрати аудіо</label><span>${audio[i] ? audio[i].name : "без звуку"}</span>
+        <input type="number" inputmode="decimal" placeholder="з секунди" data-k="from" data-i="${i}" style="width:96px;flex:none">
+        ${audio[i] ? `<button class="btn" data-auto="${i}" style="flex:none">✨ Авто</button>` : ""}</div>
+      ${audio[i] && audio[i].drop != null ? `<div class="hint" style="margin-top:6px">Дроп ≈ ${mmss(audio[i].drop)}${audio[i].bpm ? ` · ${audio[i].bpm} BPM` : ""} → старт з ${mmss(+state.tracks[i].from || 0)}</div>` : ""}
+      <div class="row"><div><label>Скільки звучить, с</label><input type="number" inputmode="decimal" min="1" max="60" placeholder="як усі (${state.slot})" data-k="len" data-i="${i}"></div>
+      <div><label>Плавний вхід/вихід</label><select data-k="fade" data-i="${i}"><option value="">Звичайний</option><option value="0.05">Без</option><option value="1">Довгий</option></select></div></div>
+      <input type="file" id="af${i}" data-af="${i}">`;
+    box.appendChild(d);
+    d.querySelectorAll("[data-k]").forEach(inp => { inp.value = t[inp.dataset.k] ?? ""; });
+  });
+  document.querySelectorAll("#descFor button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.descFor || "ig")));
+  setTimeout(renderDesc, 0);
+  $("addT").style.display = !isList || state.tracks.length >= (isTop ? 5 : 8) ? "none" : "";
+}
+renderForm();
+
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.dataset.s) { state[el.dataset.s] = +el.value; $("zoomV").textContent = `${state.zoom || 100}%`; }
+  else if (el.dataset.k) { state.tracks[+el.dataset.i][el.dataset.k] = el.value; }
+  else if (el.id === "genre" || el.id === "period") state[el.id] = el.value;
+  else if (el.id === "slot") state.slot = +el.value;
+  else if (el.id === "order") state.order = el.value;
+  save(); if (!playing) drawFrame(previewT());
+  if (e.target.id !== "desc") renderDesc();
+});
+async function loadAudio(i, f, pre) {
+  setStatus(pre + "Завантажую звук…");
+  let tags = {};
+  try {
+    tags = await readTags(f);
+    const tr = state.tracks[i];
+    if (tags.artist) tr.artist = tags.artist;
+    if (tags.title) tr.title = tags.title;
+    if (tags.bpm && !tr.meta) tr.meta = `${tags.bpm} BPM`;
+    save(); drawFrame(previewT());
+  } catch (err) {}
+  try {
+    audio[i] = { buf: await decode(f), name: f.name, tagBpm: tags.bpm || 0, file: f };
+    setStatus(pre + "Шукаю дроп…"); await new Promise((r) => setTimeout(r, 30));
+    autoStart(i); setStatus("");
+  } catch (err) { setStatus(`Не вдалося прочитати «${f.name}». Спробуй mp3 або m4a.`); }
+}
+document.addEventListener("change", async (e) => {
+  const el = e.target;
+  if (el.id === "multiAf") {
+    const files = [...el.files]; el.value = ""; if (!files.length) return;
+    const cap = NEED[state.tpl] || (state.tpl === "new" ? 8 : 5);
+    const take = files.slice(0, cap);
+    while (state.tracks.length < take.length) state.tracks.push({ artist: "", title: "", meta: "" });
+    for (let k = 0; k < take.length; k++) { state.tracks[k].meta = ""; await loadAudio(k, take[k], `Трек ${k + 1} з ${take.length}: `); }
+    setStatus(files.length > cap ? `Готово. Узяв перші ${cap} — більше цей шаблон не вміщує.` : "");
+    renderForm(); drawFrame(previewT()); return;
+  }
+  if (el.dataset.af !== undefined) {
+    const i = +el.dataset.af, f = el.files[0]; if (!f) return;
+    await loadAudio(i, f, ""); renderForm();
+  }
+  if (el.id === "lead") { state.lead = +el.value; save(); audio.forEach((a, i) => a && a.drop != null && applyLead(i)); renderForm(); }
+  if (el.id === "slot" || el.id === "order") { state[el.id] = el.id === "slot" ? +el.value : el.value; save(); renderForm(); drawFrame(previewT()); }
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.up !== undefined) {
+    const i = +b.dataset.up; [state.tracks[i - 1], state.tracks[i]] = [state.tracks[i], state.tracks[i - 1]];
+    [audio[i - 1], audio[i]] = [audio[i], audio[i - 1]]; save(); renderForm(); drawFrame(previewT());
+  }
+  if (b.parentElement && b.parentElement.id === "descFor") { state.descFor = b.dataset.v; save(); renderForm(); }
+  if (b.id === "copyDesc") copyDesc();
+  if (b.dataset.del !== undefined) { const i = +b.dataset.del; state.tracks.splice(i, 1); audio.splice(i, 1); save(); renderForm(); drawFrame(previewT()); }
+  if (b.parentElement && b.parentElement.id === "fit") { state.fit = b.dataset.v; save(); renderForm(); drawFrame(previewT()); }
+  if (b.dataset.auto !== undefined) { autoStart(+b.dataset.auto); renderForm(); }
+  if (b.id === "bgReset") { state.zoom = 100; state.shiftX = 0; state.shiftY = 0; save(); renderForm(); drawFrame(previewT()); }
+  if (b.parentElement && b.parentElement.id === "cta") { state.cta = b.dataset.v === "1"; save(); renderForm(); drawFrame(previewT()); }
+  if (b.parentElement && b.parentElement.id === "fmt") { state.fmt = b.dataset.v; save(); applyFmt(); drawFrame(previewT()); }
+  if (b.parentElement && b.parentElement.id === "tpl") { state.tpl = b.dataset.v; if (state.tpl === "new" && state.slot > 3) state.slot = 3; save(); renderForm(); drawFrame(previewT()); }
+  if (b.parentElement && b.parentElement.id === "mode") { state.mode = b.dataset.v; save(); renderForm(); drawFrame(previewT()); }
+});
+$("addT").onclick = () => { state.tracks.push({ artist: "Artist", title: `Track #${state.tracks.length + 1}`, meta: "" }); save(); renderForm(); drawFrame(previewT()); };
+$("bgFile").onchange = (e) => {
+  for (const f of [...e.target.files].slice(0, 10 - clips.length)) {
+    const el = document.createElement("video");
+    el.muted = true; el.playsInline = true; el.setAttribute("playsinline", ""); el.preload = "auto";
+    el.style.cssText = "width:2px;height:2px";
+    const c = { url: URL.createObjectURL(f), name: f.name, from: 0, el };
+    el.src = c.url; $("vids").appendChild(el);
+    // iPhone Safari doesn't decode a paused hidden video until it plays once
+    el.onloadedmetadata = () => { el.play().then(() => { el.pause(); el.currentTime = c.from; }).catch(() => { el.currentTime = c.from; }); renderClips(); };
+    el.onseeked = () => { if (!playing) drawFrame(previewT()); };
+    clips.push(c);
+  }
+  e.target.value = ""; bgActive = -1; renderClips(); drawFrame(previewT());
+};
+function renderClips() {
+  const box = $("clipList"); box.innerHTML = "";
+  clips.forEach((c, k) => {
+    const d = document.createElement("div"); d.className = "file"; d.style.marginTop = "10px";
+    const dur = c.el.duration ? ` · ${c.el.duration.toFixed(1)} с` : "";
+    d.innerHTML = `<b style="color:var(--lime);width:22px">${k + 1}</b><span>${c.name}${dur}</span>
+      <input type="number" inputmode="decimal" placeholder="з сек." data-clip="${k}" value="${c.from || ""}" style="width:80px;flex:none">
+      ${k ? `<button class="x" data-cup="${k}">↑</button>` : ""}<button class="x" data-cdel="${k}">✕</button>`;
+    box.appendChild(d);
+  });
+  if (!clips.length) box.innerHTML = '<div class="hint" style="margin-top:8px">Без відео — клубні вогні.</div>';
+  $("clipOpts").style.display = clips.length > 1 ? "" : "none";
+  document.querySelectorAll("#clipMode button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.clipMode || "track")));
+}
+document.addEventListener("input", (e) => {
+  const k = e.target.dataset.clip; if (k === undefined) return;
+  clips[+k].from = Math.max(0, parseFloat(e.target.value) || 0); bgActive = -1; drawFrame(previewT());
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.cdel !== undefined) { const c = clips.splice(+b.dataset.cdel, 1)[0]; c.el.remove(); URL.revokeObjectURL(c.url); bgActive = -1; renderClips(); drawFrame(previewT()); }
+  if (b.dataset.cup !== undefined) { const k = +b.dataset.cup; [clips[k - 1], clips[k]] = [clips[k], clips[k - 1]]; bgActive = -1; renderClips(); drawFrame(previewT()); }
+  if (b.parentElement && b.parentElement.id === "clipMode") { state.clipMode = b.dataset.v; save(); bgActive = -1; renderClips(); drawFrame(previewT()); }
+});
+// which clip, and where in it, at video time t
+function clipAt(t) {
+  const n = clips.length; if (!n) return null;
+  const span = (c) => Math.max(0.5, (c.el.duration || 5) - c.from);
+  if (n === 1 || state.clipMode === "seq") {
+    const tot = clips.reduce((a, c) => a + span(c), 0); let x = ((t % tot) + tot) % tot;
+    for (let k = 0; k < n; k++) { const sp = span(clips[k]); if (x < sp || k === n - 1) return { k, local: clips[k].from + Math.min(x, sp - 0.05) }; x -= sp; }
+  }
+  const P = plan(); let k = 0, segStart = 0;
+  for (let j = 0; j < P.length; j++) { if (t >= P[j].start + P[j].len && j < P.length - 1) { k = j + 1; segStart = P[j].start + P[j].len; } }
+  k = k % n; const c = clips[k], sp = span(c);
+  return { k, local: c.from + ((t - segStart) % sp) };
+}
+function syncBg(t, live) {
+  const r = clipAt(t); if (!r) return;
+  const c = clips[r.k], el = c.el;
+  if (r.k !== bgActive) {
+    if (bgActive >= 0 && clips[bgActive]) clips[bgActive].el.pause();
+    bgActive = r.k; el.currentTime = r.local; if (live) el.play().catch(() => {});
+    const nx = clips[(r.k + 1) % clips.length]; if (nx !== c && nx.el.paused) nx.el.currentTime = nx.from; // pre-seek the next clip
+  } else if (Math.abs(el.currentTime - r.local) > (live ? 0.4 : 0.05)) el.currentTime = r.local;
+  if (live && el.paused) el.play().catch(() => {});
+}
+renderClips();
+
+
+/* ---------- saved reels (settings in localStorage, audio files in IndexedDB) ---------- */
+const TPL_NAME = { top: "Топ", new: "Новинки", day: "Трек дня", battle: "Батл", guess: "Вгадай" };
+function idb() {
+  return new Promise((res, rej) => { const r = indexedDB.open("ap-reels", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function idbDo(mode, fn) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("files", mode); const st = tx.objectStore("files"); const out = fn(st); tx.oncomplete = () => res(out && out.result); tx.onerror = () => rej(tx.error); }); }
+const listSaves = () => { try { return JSON.parse(localStorage.getItem("ap-saves") || "[]"); } catch (e) { return []; } };
+function renderSaves() {
+  const box = $("saves"); box.innerHTML = "";
+  listSaves().forEach((sv) => {
+    const d = document.createElement("div"); d.className = "file"; d.style.marginTop = "10px";
+    d.innerHTML = `<span style="color:var(--w)">${sv.name}</span><button class="btn" data-open="${sv.id}" style="flex:none">Відкрити</button><button class="x" data-sdel="${sv.id}">✕</button>`;
+    box.appendChild(d);
+  });
+}
+async function saveReel() {
+  const id = String(Date.now()), d = new Date();
+  const name = `${TPL_NAME[state.tpl || "top"]} · ${state.genre || ""} · ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const meta = audio.map((a) => a ? { name: a.name, drop: a.drop, bpm: a.bpm, tagBpm: a.tagBpm } : null);
+  try {
+    await idbDo("readwrite", (st) => { audio.forEach((a, i) => { if (a && a.file) st.put(a.file, `${id}:${i}`); }); });
+  } catch (e) { setStatus("Звук не вдалося зберегти (мало місця) — збережу лише тексти."); }
+  const all = listSaves(); all.unshift({ id, name, state: JSON.parse(JSON.stringify(state)), meta });
+  while (all.length > 20) { const old = all.pop(); delSaveFiles(old.id); }
+  localStorage.setItem("ap-saves", JSON.stringify(all)); renderSaves(); setStatus(`Збережено: ${name}`);
+}
+async function delSaveFiles(id) { try { await idbDo("readwrite", (st) => { for (let i = 0; i < 8; i++) st.delete(`${id}:${i}`); }); } catch (e) {} }
+async function openReel(id) {
+  const sv = listSaves().find((x) => x.id === id); if (!sv) return;
+  state = { ...state, ...sv.state }; audio.length = 0; save();
+  setStatus("Відкриваю…");
+  for (let i = 0; i < (sv.meta || []).length; i++) {
+    const m = sv.meta[i]; if (!m) continue;
+    try {
+      const f = await idbDo("readonly", (st) => st.get(`${id}:${i}`));
+      if (f) audio[i] = { buf: await decode(f), name: m.name, file: f, drop: m.drop, bpm: m.bpm, tagBpm: m.tagBpm };
+    } catch (e) {}
+  }
+  setStatus(""); applyFmt(); renderForm(); renderClips(); drawFrame(previewT());
+}
+$("saveReel").onclick = saveReel;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.open) openReel(b.dataset.open);
+  if (b.dataset.sdel) { const all = listSaves().filter((x) => x.id !== b.dataset.sdel); localStorage.setItem("ap-saves", JSON.stringify(all)); delSaveFiles(b.dataset.sdel); renderSaves(); }
+});
+renderSaves();
+
+/* ---------- post description ---------- */
+function genreTag() { return "#" + (state.genre || "").toLowerCase().replace(/[^a-z0-9а-яіїєґ]+/gi, ""); }
+function line(t) { return `${t.artist || "Artist"} — ${t.title || "Track"}`; }
+function makeDesc() {
+  const ig = (state.descFor || "ig") === "ig";
+  const n = used(), tr = state.tracks.slice(0, n), g = state.genre || "", per = (state.period || "").toLowerCase();
+  const link = ig ? "Усі треки вже в Actual Pool — посилання в шапці профілю." : "Усі треки вже в Actual Pool 👉 t.me/ACTUALSORTERBOT";
+  let head, body, ask;
+  switch (state.tpl) {
+    case "new": head = `Новинки тижня: ${g} 🆕`; body = tr.map((t, k) => `${String(k + 1).padStart(2, "0")}. ${line(t)}`).join("\n"); ask = "Що з цього забереш у сет? Пиши номер 👇"; break;
+    case "day": head = `Трек дня 🔥 ${g}`; body = line(tr[0]); ask = "Заходить? Став 🔥 у коментарях 👇"; break;
+    case "battle": head = `Цей чи цей? ${g} 🥊`; body = `A — ${line(tr[0])}\nB — ${line(tr[1])}`; ask = "Пиши A або B у коментарях 👇"; break;
+    case "guess": head = `Вгадай трек 🎧 ${g}`; body = "Відповідь — у кінці відео. Але спершу напиши свою версію!"; ask = "Пиши артиста й назву в коментарях 👇"; break;
+    default: {
+      const order = plan().map((p) => p.i);
+      head = `Топ-${n} ${g} ${per} 🔥`.replace(/\s+/g, " ");
+      body = order.map((i) => `${i + 1}. ${line(tr[i])}`).join("\n"); ask = "Який забрав би в сет? Пиши номер 👇";
+    }
+  }
+  const tags = ig ? `\n\n${genreTag()} #djlife #djpool #новамузика #діджей #actualpool` : "";
+  return `${head}\n\n${body}\n\n${ask}\n\n${link}${tags}`;
+}
+function renderDesc() { if (document.activeElement !== $("desc")) $("desc").value = makeDesc(); }
+async function copyDesc() {
+  const ta = $("desc"), txt = ta.value;
+  let ok = false;
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); ok = true; } } catch (e) {}
+  if (!ok) { ta.focus(); ta.setSelectionRange(0, txt.length); try { ok = document.execCommand("copy"); } catch (e) {} }
+  $("copyHint").textContent = ok ? "Скопійовано ✓ — встав під відео." : "Не вдалося скопіювати автоматично: текст виділено, натисни «Скопіювати».";
+}
+
+/* ---------- tags: ID3 (mp3), iTunes atoms (m4a), else file name ---------- */
+function decText(bytes, enc) {
+  if (enc === 1 || enc === 2) {
+    let le = enc === 1;
+    if (enc === 1 && bytes[0] === 0xFE && bytes[1] === 0xFF) { le = false; bytes = bytes.subarray(2); }
+    else if (enc === 1 && bytes[0] === 0xFF && bytes[1] === 0xFE) { bytes = bytes.subarray(2); }
+    return new TextDecoder(le ? "utf-16le" : "utf-16be").decode(bytes);
+  }
+  if (enc === 3) return new TextDecoder("utf-8").decode(bytes);
+  // "latin1" in many Ukrainian/Russian libraries is really cp1251
+  let hi = 0, cyr = 0;
+  for (const b of bytes) if (b >= 0x80) { hi++; if (b >= 0xC0) cyr++; }
+  return new TextDecoder(hi && cyr / hi > 0.6 ? "windows-1251" : "latin1").decode(bytes);
+}
+const clean = (t) => (t || "").replace(/\u0000.*$/s, "").replace(/\u0000/g, "").trim();
+function id3(u8) {
+  if (!(u8[0] === 0x49 && u8[1] === 0x44 && u8[2] === 0x33)) return {};
+  const ver = u8[3], flags = u8[5];
+  const ss = (o) => (u8[o] << 21) | (u8[o + 1] << 14) | (u8[o + 2] << 7) | u8[o + 3];
+  let end = 10 + ss(6), o = 10;
+  let d = u8;
+  if (flags & 0x80 && ver < 4) { // whole-tag unsynchronisation
+    const out = [u8.subarray(0, 10)]; const arr = [];
+    for (let k = 10; k < end; k++) { arr.push(u8[k]); if (u8[k] === 0xFF && u8[k + 1] === 0x00) k++; }
+    d = new Uint8Array([...u8.subarray(0, 10), ...arr]); end = d.length;
+  }
+  if (flags & 0x40) o += ver === 4 ? ss(10) : ((d[10] << 24) | (d[11] << 16) | (d[12] << 8) | d[13]) + 4;
+  const r = {};
+  const idLen = ver === 2 ? 3 : 4, hdr = ver === 2 ? 6 : 10;
+  while (o + hdr < end) {
+    const id = String.fromCharCode(...d.subarray(o, o + idLen));
+    if (!/^[A-Z0-9]+$/.test(id)) break;
+    const size = ver === 2 ? (d[o + 3] << 16) | (d[o + 4] << 8) | d[o + 5]
+      : ver === 4 ? ((d[o + 4] << 21) | (d[o + 5] << 14) | (d[o + 6] << 7) | d[o + 7])
+      : ((d[o + 4] << 24) | (d[o + 5] << 16) | (d[o + 6] << 8) | d[o + 7]);
+    const body = d.subarray(o + hdr, o + hdr + size);
+    const key = { TPE1: "artist", TP1: "artist", TIT2: "title", TT2: "title", TBPM: "bpm", TBP: "bpm" }[id];
+    if (key && body.length > 1 && !r[key]) r[key] = clean(decText(body.subarray(1), body[0]));
+    o += hdr + size;
+  }
+  return r;
+}
+function id3v1(u8) {
+  const o = u8.length - 128;
+  if (o < 0 || String.fromCharCode(u8[o], u8[o + 1], u8[o + 2]) !== "TAG") return {};
+  return { title: clean(decText(u8.subarray(o + 3, o + 33), 0)), artist: clean(decText(u8.subarray(o + 33, o + 63), 0)) };
+}
+function mp4(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), r = {};
+  const walk = (s, e, depth) => {
+    let o = s;
+    while (o + 8 <= e && depth < 8) {
+      let size = dv.getUint32(o); const type = String.fromCharCode(u8[o + 4], u8[o + 5], u8[o + 6], u8[o + 7]);
+      let h = 8; if (size === 1) { size = Number(dv.getBigUint64(o + 8)); h = 16; } else if (size === 0) size = e - o;
+      if (size < 8) break;
+      if (["moov", "udta", "ilst"].includes(type)) walk(o + h, o + size, depth + 1);
+      else if (type === "meta") walk(o + h + 4, o + size, depth + 1);
+      else if (["©ART", "©nam", "tmpo"].includes(type)) {
+        // child "data" atom: size(4) 'data'(4) type(4) locale(4) value
+        const v = u8.subarray(o + h + 16, o + size);
+        if (type === "tmpo") r.bpm = v.length >= 2 ? String((v[0] << 8) | v[1]) : "";
+        else r[type === "©ART" ? "artist" : "title"] = clean(new TextDecoder("utf-8").decode(v));
+      }
+      o += size;
+    }
+  };
+  walk(0, u8.length, 0);
+  return r;
+}
+function fromName(name) {
+  let n = name.replace(/\.[^.]+$/, "").replace(/_/g, " ").trim();
+  let m = n.split(/\s+[-–—]\s+/);
+  // drop leading track numbers, BPM and Camelot keys: "104 - 7A - Artist - Title"
+  while (m.length > 2 && /^(\d{1,3}(\.\d+)?|\d{1,2}[AB]|[A-G][#b]?m?)$/i.test(m[0].trim())) m = m.slice(1);
+  if (m.length === 1) m = [m[0].replace(/^\s*\d{1,3}\s*[.)]\s*/, "")];
+  return m.length >= 2 ? { artist: m[0].trim(), title: m.slice(1).join(" - ").trim() } : { title: m[0].trim() };
+}
+async function readTags(file) {
+  const u8 = new Uint8Array(await file.arrayBuffer());
+  let t = id3(u8);
+  if (!t.title) t = { ...id3v1(u8), ...t };
+  if (!t.title && !t.artist) t = mp4(u8);
+  const fn = fromName(file.name);
+  const bpm = t.bpm && Math.round(parseFloat(t.bpm));
+  return { artist: t.artist || fn.artist || "", title: t.title || fn.title || "", bpm: bpm > 40 && bpm < 250 ? bpm : 0 };
+}
+
+
+/* ---------- auto start: find the drop / chorus ---------- */
+const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+function analyse(buf) {
+  const sr = buf.sampleRate, hop = Math.round(sr * 0.01); // 10 ms frames
+  const c0 = buf.getChannelData(0), c1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : c0;
+  const nF = Math.floor(c0.length / hop);
+  const full = new Float32Array(nF), low = new Float32Array(nF);
+  const a = Math.exp(-2 * Math.PI * 150 / sr); let lp = 0;
+  for (let f = 0, k = 0; f < nF; f++) {
+    let e = 0, el = 0;
+    for (let j = 0; j < hop; j++, k++) {
+      const x = (c0[k] + c1[k]) * 0.5; lp = (1 - a) * x + a * lp; e += x * x; el += lp * lp;
+    }
+    full[f] = Math.sqrt(e / hop); low[f] = Math.sqrt(el / hop);
+  }
+  return { full, low, fps: sr / hop, dur: buf.duration };
+}
+function findDrop(an) {
+  const { full, low, fps, dur } = an, n = full.length;
+  // 0.5 s energy blocks, kick-weighted
+  const B = Math.round(fps * 0.5), nb = Math.floor(n / B), e = new Float32Array(nb);
+  let mx = 1e-9, mxl = 1e-9;
+  for (let i = 0; i < n; i++) { if (full[i] > mx) mx = full[i]; if (low[i] > mxl) mxl = low[i]; }
+  for (let b = 0; b < nb; b++) { let s = 0; for (let i = b * B; i < (b + 1) * B; i++) s += 0.6 * low[i] / mxl + 0.4 * full[i] / mx; e[b] = s / B; }
+  const pre = new Float64Array(nb + 1); for (let b = 0; b < nb; b++) pre[b + 1] = pre[b] + e[b];
+  const mean = (a, b) => (pre[Math.min(nb, b)] - pre[Math.max(0, a)]) / Math.max(1, Math.min(nb, b) - Math.max(0, a));
+  const after = 16, before = 12; // blocks: 8 s after vs 6 s before
+  let best = -1e9, bi = -1;
+  const lo = Math.min(nb - after, Math.round(10 / 0.5)), hi = nb - after;
+  for (let b = Math.max(before, lo); b < hi; b++) {
+    const A = mean(b, b + after), P = mean(b - before, b);
+    let score = (A - P) + 0.35 * A; // big jump into a loud, full section
+    if (dur - b * 0.5 < 40) score *= 0.85; // a re-entry right before the outro is a weaker pick
+    if (score > best) { best = score; bi = b; }
+  }
+  if (bi < 0) return Math.min(30, dur * 0.3);
+  // refine to the sharpest low-end onset within ±1 s
+  const c = bi * B, w = Math.round(fps * 0.15);
+  let bj = c, bs = -1e9;
+  for (let i = Math.max(w, c - fps); i < Math.min(n - w, c + fps); i++) {
+    let x = 0, y = 0; for (let j = 0; j < w; j++) { x += low[i + j]; y += low[i - 1 - j]; }
+    if (x - y > bs) { bs = x - y; bj = i; }
+  }
+  return bj / fps;
+}
+function estBpm(an, at) {
+  const { low, fps } = an, s = Math.round(at * fps), L = Math.min(low.length - s, Math.round(fps * 20));
+  if (L < fps * 6) return 0;
+  const on = new Float32Array(L);
+  for (let i = 1; i < L; i++) on[i] = Math.max(0, low[s + i] - low[s + i - 1]);
+  let best = 0, bl = 0;
+  for (let bpm = 85; bpm <= 160; bpm += 0.5) {
+    const lag = fps * 60 / bpm, li = Math.floor(lag), fr = lag - li;
+    let r = 0; for (let i = 0; i + li + 1 < L; i++) r += on[i] * (on[i + li] * (1 - fr) + on[i + li + 1] * fr);
+    if (r > best) { best = r; bl = bpm; }
+  }
+  return Math.round(bl);
+}
+function applyLead(i) {
+  const a = audio[i]; if (!a || a.drop == null) return;
+  const bars = state.lead ?? 1, bpm = a.bpm || 124;
+  const lead = bars * 4 * 60 / bpm;
+  state.tracks[i].from = String(Math.max(0, +(a.drop - lead).toFixed(2)));
+  save();
+}
+function autoStart(i) {
+  const a = audio[i]; if (!a) return;
+  const an = analyse(a.buf);
+  a.drop = findDrop(an);
+  a.bpm = a.tagBpm || estBpm(an, a.drop);
+  applyLead(i);
+}
+
+/* ---------- audio ---------- */
+let AC = null;
+const ac = () => (AC ||= new (window.AudioContext || window.webkitAudioContext)());
+async function decode(file) {
+  const ab = await file.arrayBuffer();
+  return await new Promise((res, rej) => ac().decodeAudioData(ab, res, rej));
+}
+function scheduleAudio(dest, t0) {
+  const P = plan(), srcs = [];
+  P.forEach((sl, k) => {
+    const i = sl.i, a = audio[i]; if (!a) return;
+    let st = sl.start, off = Math.max(0, parseFloat(state.tracks[i].from) || 0), L = sl.audioLen;
+    // the first track starts with the video, no silent intro
+    if (k === 0) { const pre = Math.min(st, off); st -= pre; off -= pre; L += pre; }
+    const at = t0 + st;
+    const s = ac().createBufferSource(); s.buffer = a.buf;
+    const F = Math.min(L / 3, parseFloat(state.tracks[i].fade) || 0.25), Fin = k === 0 ? 0.03 : F;
+    const g = ac().createGain();
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + Fin);
+    g.gain.setValueAtTime(1, at + L - F); g.gain.linearRampToValueAtTime(0, at + L);
+    s.connect(g); g.connect(dest);
+    s.start(at, Math.min(off, Math.max(0, a.buf.duration - 0.1)), L);
+    srcs.push(s);
+  });
+  return srcs;
+}
+
+/* ---------- timeline helpers ---------- */
+// play order → [{ i (track index), start, len }]
+function plan() {
+  const n = used(), out = []; let t = INTRO;
+  const down = state.tpl === "top" || !state.tpl ? state.order === "down" : false;
+  for (let k = 0; k < n; k++) {
+    const i = down ? n - 1 - k : k;
+    const own = parseFloat(state.tracks[i].len);
+    const len = own > 0 ? Math.min(60, Math.max(1, own)) : state.slot;
+    out.push({ i, start: t, len, audioLen: len + (state.tpl === "guess" ? REVEAL : 0) }); t += len;
+  }
+  return out;
+}
+const playEndT = () => { const p = plan(); return p.length ? p[p.length - 1].start + p[p.length - 1].len : INTRO; };
+const total = () => playEndT() + OUTRO();
+// which play-slot a rank occupies
+const slotOfRank = (rank, n) => state.order === "down" ? n - rank : rank - 1;
+const ease = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return 1 - Math.pow(1 - x, 4); };
+const previewT = () => { const p = plan()[0]; return p ? p.start + 0.6 * p.len : INTRO; };
+
+/* ---------- drawing ---------- */
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function fit(text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  let s = text; while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+  return s + "…";
+}
+function wrap2(text, maxW) {
+  const words = text.split(/\s+/); let l1 = "";
+  for (let i = 0; i < words.length; i++) {
+    const tryL = l1 ? l1 + " " + words[i] : words[i];
+    if (ctx.measureText(tryL).width > maxW && l1) return [l1, fit(words.slice(i).join(" "), maxW)];
+    l1 = tryL;
+  }
+  return [fit(l1, maxW)];
+}
+function lights(t) {
+  ctx.fillStyle = "#07060a"; ctx.fillRect(0, 0, CW, CH);
+  const blobs = [["255,70,160", 300, 600, 700, .39], ["255,170,40", 800, 900, 650, .51], ["200,255,0", 500, 1400, 800, .33], ["80,120,255", 700, 400, 600, .57]];
+  ctx.globalCompositeOperation = "lighter";
+  blobs.forEach(([c, x, y, r, sp], i) => {
+    const ky = CH / 1920, cx = x + Math.sin(t * sp + i) * 260, cy = (y + Math.cos(t * sp * 1.3 + i * 2) * 220) * ky;
+    const a = (0.7 + 0.3 * Math.sin(t * 6.3 + i * 1.7)) * 0.5;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 0.65);
+    g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+  });
+  ctx.globalCompositeOperation = "source-over";
+}
+const blurCv = document.createElement("canvas"); blurCv.width = 24; blurCv.height = 24;
+function bgVideo(t) {
+  if (!clips.length) return false;
+  syncBg(t, playing);
+  const bgv = clips[bgActive] && clips[bgActive].el;
+  if (!bgv || bgv.readyState < 1) return false; // mid-seek still paints the last decoded frame
+  const vw = bgv.videoWidth, vh = bgv.videoHeight; if (!vw) return false;
+  const z = (state.zoom || 100) / 100, sx = (state.shiftX || 0) / 100, sy = (state.shiftY || 0) / 100;
+  const cover = Math.max(CW / vw, CH / vh);
+  if (state.fit === "blur") {
+    // cheap blur that works on every Safari: draw tiny, scale up
+    const sc = blurCv.getContext("2d"); sc.imageSmoothingEnabled = true;
+    const bw = vw * cover, bh = vh * cover;
+    sc.drawImage(bgv, 0, 0, blurCv.width, blurCv.height);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(blurCv, (CW - bw) / 2 - 60, (CH - bh) / 2 - 60, bw + 120, bh + 120);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(0, 0, CW, CH); ctx.restore();
+    const s = Math.min(CW / vw, CH / vh) * z, dw = vw * s, dh = vh * s;
+    ctx.drawImage(bgv, (CW - dw) / 2 + sx * CW / 2, (CH - dh) / 2 + sy * CH / 2, dw, dh);
+    return true;
+  }
+  const s = cover * z, dw = vw * s, dh = vh * s;
+  const x = (CW - dw) / 2 - sx * (dw - CW) / 2, y = (CH - dh) / 2 - sy * (dh - CH) / 2;
+  ctx.drawImage(bgv, x, y, dw, dh);
+  return true;
+}
+let PULSE = 0;
+// 1 on every kick of the track that's playing, decaying to 0 (needs BPM + drop)
+function beatPulse(t) {
+  const P = plan(); if (!P.length) return 0;
+  const ext = state.tpl === "guess" ? REVEAL : 0;
+  let sl = P.find((x) => t >= x.start && t < x.start + x.len + ext);
+  if (!sl && t < P[0].start) sl = P[0];
+  if (!sl) return 0;
+  const a = audio[sl.i]; if (!a || !a.bpm || a.drop == null) return 0;
+  const from = Math.max(0, parseFloat(state.tracks[sl.i].from) || 0);
+  const tt = from + (t - sl.start), beat = 60 / a.bpm;
+  const ph = (((tt - a.drop) % beat) + beat) % beat;
+  return Math.exp(-ph / 0.11);
+}
+// peaks of the part of the track that will be heard
+const wfCache = {};
+function wavePeaks(i, bins) {
+  const a = audio[i]; if (!a) return null;
+  const sl = plan().find((x) => x.i === i); if (!sl) return null;
+  const from = Math.max(0, parseFloat(state.tracks[i].from) || 0), len = sl.audioLen;
+  const key = `${a.name}|${from}|${len}|${bins}`; if (wfCache[i] && wfCache[i].key === key) return wfCache[i].pk;
+  const d = a.buf.getChannelData(0), sr = a.buf.sampleRate, s0 = Math.floor(from * sr), n = Math.floor(len * sr / bins), pk = [];
+  let mx = 1e-6;
+  for (let b = 0; b < bins; b++) { let m = 0; const st = s0 + b * n; for (let j = 0; j < n; j += 32) { const v = Math.abs(d[st + j] || 0); if (v > m) m = v; } pk.push(m); if (m > mx) mx = m; }
+  const out = pk.map((v) => v / mx); wfCache[i] = { key, pk: out }; return out;
+}
+function drawFrame(t) {
+  const n = used();
+  PULSE = playing || t > 0 ? beatPulse(t) : 0;
+  if (clips.length) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, CW, CH); bgVideo(t); } else lights(t);
+  // scrims
+  let g = ctx.createLinearGradient(0, 0, 0, CH);
+  g.addColorStop(0, "rgba(0,0,0,.65)"); g.addColorStop(.28, "rgba(0,0,0,0)"); g.addColorStop(.4, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.75)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+  // the 9:16 layout, scaled into 4:5 / 1:1 and centred
+  const k = CH / H; ctx.save(); ctx.translate((CW - W * k) / 2, 0); ctx.scale(k, k);
+  drawOverlay(t, n);
+  ctx.restore();
+}
+function drawOverlay(t, n) {
+  // header
+  const h = ease(t, 0.05, 0.6);
+  ctx.save(); ctx.globalAlpha = h; ctx.translate(0, (1 - h) * -30);
+  if (LOGO.complete) { const ls = 1 + 0.12 * PULSE; ctx.drawImage(LOGO, 70 + 33 * (1 - ls), 166 + 30 * (1 - ls), 66 * ls, 66 * 0.9 * ls); }
+  ctx.fillStyle = WHITE; ctx.globalAlpha = h * 0.85; ctx.font = `500 26px ${MONO}`; ctx.textBaseline = "middle";
+  spaced("ACTUAL POOL", 152, 196, 7);
+  ctx.globalAlpha = h; ctx.textBaseline = "alphabetic";
+  const parts = { top: [["Топ-", WHITE], [String(n), LIME]], day: [["Трек ", WHITE], ["дня", LIME]],
+    battle: [["Цей ", WHITE], ["чи", LIME], [" цей?", WHITE]], new: [["Новинки ", WHITE], ["тижня", LIME]], guess: [["Вгадай ", WHITE], ["трек", LIME]] }[state.tpl || "top"];
+  let fs = 150; ctx.font = `700 ${fs}px ${SANS}`;
+  const tw0 = parts.reduce((a, [p]) => a + ctx.measureText(p).width, 0);
+  if (tw0 > W - 130) { fs = Math.floor(fs * (W - 130) / tw0); ctx.font = `700 ${fs}px ${SANS}`; }
+  let hx = 64; parts.forEach(([p, c]) => { ctx.fillStyle = c; ctx.fillText(p, hx, 370); hx += ctx.measureText(p).width; });
+  ctx.fillStyle = WHITE; ctx.font = `600 76px ${SANS}`; ctx.fillText(fit(state.genre || "", W - 140), 68, 460);
+  ctx.fillStyle = LIME; ctx.font = `500 28px ${MONO}`; spaced((state.period || "").toUpperCase(), 70, 520, 6);
+  ctx.restore();
+
+  if (state.tpl === "day" || state.tpl === "guess") { drawHero(t); drawCTA(t); return; }
+  if (state.tpl === "battle") { drawBattle(t); drawCTA(t); return; }
+  if (state.tpl === "new") { drawNew(t); drawCTA(t); return; }
+  // cards
+  const P = plan(), playEnd = playEndT();
+  const cur = P.find((x) => t >= x.start && t < x.start + x.len);
+  const ch = n <= 3 ? 196 : 158, gap = n <= 3 ? 24 : 18, y0 = n <= 3 ? 790 : 660;
+  const outroK = state.cta ? ease(t, playEnd + 0.2, playEnd + 0.8) : 0;
+  for (let i = 0; i < n; i++) {
+    const rank = i + 1, sl = P.find((x) => x.i === i);
+    const appear = state.mode === "all" ? INTRO - 0.6 + (state.order === "down" ? n - rank : rank - 1) * 0.17 : sl.start;
+    const p = ease(t, appear, appear + 0.55);
+    if (p <= 0) continue;
+    const active = !!cur && cur.i === i;
+    const prog = active ? (t - sl.start) / sl.len : 0;
+    drawCard(i, y0 + i * (ch + gap), ch, p, active, prog, outroK, String(rank));
+  }
+  drawCTA(t);
+}
+function pill(txt, y, a, filled) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 30);
+  ctx.font = `700 36px ${MONO}`; const tw = ctx.measureText(txt).width;
+  const bw = tw + 96, bx = (W - bw) / 2;
+  rr(bx, y, bw, 92, 46);
+  if (filled) { ctx.shadowColor = "rgba(200,255,0,.45)"; ctx.shadowBlur = 50; ctx.fillStyle = LIME; ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#0A0A0A"; }
+  else { ctx.fillStyle = "rgba(10,10,10,.75)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = LIME; ctx.stroke(); ctx.fillStyle = WHITE; }
+  ctx.textBaseline = "middle"; ctx.fillText(txt, bx + 48, y + 47); ctx.textBaseline = "alphabetic";
+  ctx.restore();
+}
+function drawCTA(t) {
+  if (!state.cta) return;
+  const at = playEndT() + (state.tpl === "guess" ? REVEAL : state.tpl === "battle" ? 1.0 : 0.2);
+  pill("Більше — t.me/ACTUALSORTERBOT", state.tpl === "battle" ? 1680 : state.tpl === "new" ? 1625 : 1560, ease(t, at, at + 0.6), true);
+}
+function eqBars(x, y, w, h, on, n = 28, a = 1) {
+  const tt = performance.now() / 1000, bw = w / n;
+  ctx.save(); ctx.fillStyle = LIME;
+  for (let k = 0; k < n; k++) {
+    const v = on ? 0.15 + 0.85 * Math.abs(Math.sin(tt * (5 + (k % 7) * 1.3) + k * 0.9)) * (0.55 + 0.45 * Math.sin(k * 0.45)) : 0.12;
+    const bh = Math.max(6, h * v);
+    ctx.globalAlpha = a * (on ? 0.9 : 0.35); rr(x + k * bw + bw * 0.2, y + (h - bh) / 2, bw * 0.6, bh, Math.min(4, bw * 0.3)); ctx.fill();
+  }
+  ctx.restore();
+}
+// one big card: "Трек дня" and "Вгадай трек"
+function drawHero(t) {
+  const sl = plan()[0], tr = state.tracks[sl.i], guess = state.tpl === "guess";
+  const x = 60, w = W - 120, y = 760, hgt = 520;
+  const p = ease(t, sl.start - 0.3, sl.start + 0.4);
+  const active = t >= sl.start && t < sl.start + sl.len + (guess ? REVEAL : 0);
+  const prog = Math.min(1, Math.max(0, (t - sl.start) / sl.len));
+  const rev = guess ? ease(t, sl.start + sl.len, sl.start + sl.len + 0.5) : 1;
+  ctx.save(); ctx.globalAlpha = p; ctx.translate(0, (1 - p) * 60);
+  const hs = 1 + 0.012 * PULSE; ctx.translate(W / 2, y + hgt / 2); ctx.scale(hs, hs); ctx.translate(-W / 2, -(y + hgt / 2));
+  ctx.shadowColor = `rgba(200,255,0,${0.25 + 0.3 * PULSE})`; ctx.shadowBlur = 70 + 50 * PULSE;
+  rr(x, y, w, hgt, 40); ctx.fillStyle = "rgba(12,12,12,.82)"; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 2; ctx.strokeStyle = LIME; ctx.stroke();
+  const tx = x + 56, tw = w - 112;
+  ctx.font = `500 24px ${MONO}`; ctx.fillStyle = LIME;
+  spaced(fit(((tr.meta || state.genre || "") + "").toUpperCase(), tw), tx, y + 76, 4);
+  // artist + title (hidden until reveal in "guess")
+  ctx.font = `700 76px ${SANS}`; const lines = wrap2(tr.title || "", tw);
+  const draw = (alpha) => {
+    ctx.globalAlpha = p * alpha;
+    ctx.font = `500 40px ${SANS}`; ctx.fillStyle = "rgba(242,240,233,.7)"; ctx.fillText(fit(tr.artist || "", tw), tx, y + 156);
+    ctx.font = `700 76px ${SANS}`; ctx.fillStyle = WHITE; lines.forEach((l, k) => ctx.fillText(l, tx, y + 250 + k * 84));
+  };
+  if (guess && rev < 1) {
+    ctx.globalAlpha = p * (1 - rev); ctx.fillStyle = "rgba(242,240,233,.18)";
+    rr(tx, y + 120, 300, 44, 12); ctx.fill(); rr(tx, y + 190, tw * 0.85, 76, 16); ctx.fill(); rr(tx, y + 278, tw * 0.5, 76, 16); ctx.fill();
+    ctx.fillStyle = LIME; ctx.font = `700 64px ${SANS}`; ctx.fillText("? ? ?", tx + 20, y + 252);
+  }
+  if (rev > 0) draw(rev);
+  ctx.globalAlpha = p;
+  const pk = wavePeaks(sl.i, 64);
+  if (pk) {
+    const bw = tw / pk.length, wy = y + hgt - 130, wh = 70, playedTo = Math.min(1, Math.max(0, (t - sl.start) / sl.audioLen));
+    pk.forEach((v, k) => {
+      const bh = Math.max(6, wh * v), on = k / pk.length < playedTo;
+      ctx.globalAlpha = p * (on ? 1 : 0.3); ctx.fillStyle = LIME; rr(tx + k * bw + bw * 0.18, wy + (wh - bh) / 2, bw * 0.64, bh, Math.min(4, bw * 0.3)); ctx.fill();
+    });
+    ctx.globalAlpha = p;
+  } else eqBars(tx, y + hgt - 130, tw, 70, active);
+  ctx.save(); rr(x, y, w, hgt, 40); ctx.clip(); ctx.fillStyle = LIME; ctx.fillRect(x, y + hgt - 6, w * prog, 6); ctx.restore();
+  ctx.restore();
+  if (guess) {
+    // countdown ring
+    const left = Math.max(0, sl.len - (t - sl.start)), cx = W / 2, cy = 1460, r = 92;
+    const a = ease(t, sl.start, sl.start + 0.4) * (1 - rev);
+    if (a > 0) {
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.lineWidth = 10; ctx.strokeStyle = "rgba(242,240,233,.15)"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = LIME; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (left / sl.len)); ctx.stroke();
+      ctx.fillStyle = WHITE; ctx.font = `700 90px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(Math.ceil(left)), cx, cy + 4); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.font = `500 30px ${MONO}`; ctx.fillStyle = WHITE; ctx.globalAlpha = a * 0.8; ctx.textAlign = "center";
+      ctx.fillText("Вгадав? Пиши в коментарях", cx, cy + 170); ctx.textAlign = "left";
+      ctx.restore();
+    }
+    // flash on reveal
+    const fl = t - (sl.start + sl.len);
+    if (fl >= 0 && fl < 0.25) { ctx.save(); ctx.globalAlpha = 0.5 * (1 - fl / 0.25); ctx.fillStyle = LIME; ctx.fillRect(-1000, 0, W + 2000, H); ctx.restore(); }
+    pill("Вгадав? Пиши в коментарях 👇", 1420, ease(t, sl.start + sl.len + 0.4, sl.start + sl.len + 1.0), false);
+  }
+}
+// "Новинки тижня": compact rows, 1 → N
+function drawNew(t) {
+  const P = plan(), n = P.length, cur = P.find((x) => t >= x.start && t < x.start + x.len);
+  const gap = 12, h = Math.min(150, Math.floor((1000 - gap * (n - 1)) / n)), y0 = 590;
+  P.forEach((sl, k) => {
+    const appear = state.mode === "all" ? INTRO - 0.4 + k * 0.08 : sl.start - 0.15;
+    const p = ease(t, appear, appear + 0.4);
+    if (p <= 0) return;
+    const active = !!cur && cur.i === sl.i, prog = active ? (t - sl.start) / sl.len : 0;
+    const played = !active && t >= sl.start + sl.len;
+    const tr = state.tracks[sl.i], x = 60, w = W - 120, y = y0 + k * (h + gap);
+    ctx.save(); ctx.globalAlpha = p * (played ? 0.7 : 1); ctx.translate((1 - p) * -80, 0);
+    if (active) { const ps = 1 + 0.015 * PULSE; ctx.translate(W / 2, y + h / 2); ctx.scale(ps, ps); ctx.translate(-W / 2, -(y + h / 2)); }
+    rr(x, y, w, h, 26); ctx.fillStyle = active ? "rgba(12,12,12,.86)" : "rgba(12,12,12,.62)"; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = active ? LIME : "rgba(242,240,233,.12)"; ctx.stroke();
+    ctx.fillStyle = active ? LIME : "rgba(242,240,233,.5)"; ctx.font = `600 ${Math.round(h * 0.3)}px ${MONO}`; ctx.textBaseline = "middle";
+    ctx.fillText(String(k + 1).padStart(2, "0"), x + 30, y + h / 2 + 2);
+    const tx = x + 30 + h * 0.62, tw = w - (tx - x) - 110;
+    const as = Math.round(h * 0.22), ts = Math.round(h * 0.32);
+    ctx.textBaseline = "alphabetic";
+    ctx.font = `500 ${as}px ${SANS}`; ctx.fillStyle = "rgba(242,240,233,.65)"; ctx.fillText(fit(tr.artist || "", tw), tx, y + h * 0.42);
+    ctx.font = `700 ${ts}px ${SANS}`; ctx.fillStyle = WHITE; ctx.fillText(fit(tr.title || "", tw), tx, y + h * 0.42 + ts * 1.15);
+    const tt = performance.now() / 1000, ex = x + w - 80, ey = y + h / 2 + 15;
+    for (let b = 0; b < 4; b++) {
+      const bh = active ? 8 + Math.abs(Math.sin(tt * (10 + b * 2.7) + b * 1.3)) * 24 : 8;
+      ctx.globalAlpha = p * (active ? 1 : 0.3); ctx.fillStyle = LIME; rr(ex + b * 13, ey - bh, 7, bh, 3); ctx.fill();
+    }
+    if (active) { ctx.globalAlpha = 1; rr(x, y, w, h, 26); ctx.clip(); ctx.fillStyle = LIME; ctx.fillRect(x, y + h - 5, w * prog, 5); }
+    ctx.restore();
+  });
+}
+function drawBattle(t) {
+  const P = plan(), cur = P.find((x) => t >= x.start && t < x.start + x.len), end = playEndT();
+  const ch = 196, ys = [800, 1090];
+  P.forEach((sl) => {
+    const p = ease(t, sl.start - (sl.i === 0 ? 0.3 : 0), sl.start + 0.4);
+    if (p <= 0) return;
+    const active = !!cur && cur.i === sl.i;
+    drawCard(sl.i, ys[sl.i], ch, p, active, active ? (t - sl.start) / sl.len : 0, 0, sl.i ? "B" : "A");
+  });
+  // VS badge
+  const v = ease(t, P[0].start, P[0].start + 0.5);
+  if (v > 0) {
+    ctx.save(); ctx.globalAlpha = v; const cx = W / 2, cy = (ys[0] + ch + ys[1]) / 2;
+    ctx.beginPath(); ctx.arc(cx, cy, 52, 0, Math.PI * 2); ctx.fillStyle = LIME; ctx.fill();
+    ctx.fillStyle = "#0A0A0A"; ctx.font = `800 40px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("VS", cx, cy + 2);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.restore();
+  }
+  pill("Пиши A або B у коментарях 👇", 1450, ease(t, end + 0.1, end + 0.7), false);
+}
+function spaced(text, x, y, sp) { for (const ch of text) { ctx.fillText(ch, x, y); x += ctx.measureText(ch).width + sp; } }
+function drawCard(i, y, ch, p, active, prog, dim, label) {
+  const tr = state.tracks[i], x = 60, w = W - 120;
+  ctx.save();
+  ctx.globalAlpha = p * (1 - dim * 0.15);
+  const sc = active ? 1 + 0.018 * PULSE : 0.965;
+  ctx.translate(W / 2, y + ch / 2 + (1 - p) * 60); ctx.scale(sc, sc); ctx.translate(-W / 2, -(y + ch / 2));
+  ctx.shadowColor = active ? `rgba(200,255,0,${0.22 + 0.3 * PULSE})` : "rgba(0,0,0,.4)"; ctx.shadowBlur = active ? 60 + 40 * PULSE : 40;
+  rr(x, y, w, ch, 34); ctx.fillStyle = active ? "rgba(12,12,12,.84)" : "rgba(12,12,12,.62)"; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 2; ctx.strokeStyle = active ? LIME : "rgba(242,240,233,.14)"; ctx.stroke();
+  // rank
+  ctx.fillStyle = active || (state.tpl === "top" && i === 0) ? LIME : WHITE; ctx.font = `700 ${ch * 0.6}px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(label || String(i + 1), x + 90, y + ch / 2 + 4); ctx.textAlign = "left";
+  // text
+  const tx = x + 170, tw = w - 170 - 90;
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `500 ${ch > 160 ? 32 : 28}px ${SANS}`; ctx.fillStyle = "rgba(242,240,233,.65)";
+  const meta = (tr.meta || state.genre || "").toUpperCase();
+  const titleSize = ch > 160 ? 48 : 42;
+  ctx.font = `700 ${titleSize}px ${SANS}`; const lines = wrap2(tr.title || "", tw);
+  const blockH = 34 + lines.length * (titleSize * 1.1) + (meta ? 36 : 0);
+  let yy = y + (ch - blockH) / 2 + 28;
+  ctx.font = `500 ${ch > 160 ? 32 : 28}px ${SANS}`; ctx.fillStyle = "rgba(242,240,233,.65)"; ctx.fillText(fit(tr.artist || "", tw), tx, yy);
+  ctx.font = `700 ${titleSize}px ${SANS}`; ctx.fillStyle = WHITE;
+  lines.forEach((l) => { yy += titleSize * 1.1; ctx.fillText(l, tx, yy); });
+  if (meta) { yy += 38; ctx.font = `500 23px ${MONO}`; ctx.fillStyle = LIME; ctx.globalAlpha *= 0.85; spaced(fit(meta, tw), tx, yy, 3); }
+  ctx.restore();
+  // eq + progress (unscaled is fine)
+  ctx.save(); ctx.globalAlpha = p;
+  const ex = x + w - 70, ey = y + ch / 2 + 17, tt = performance.now() / 1000;
+  for (let k = 0; k < 4; k++) {
+    const bh = active ? 8 + Math.abs(Math.sin(tt * (10 + k * 2.7) + k * 1.3)) * 26 : 8;
+    ctx.globalAlpha = p * (active ? 1 : 0.35); ctx.fillStyle = LIME; rr(ex + k * 13, ey - bh, 7, bh, 3); ctx.fill();
+  }
+  if (active) { ctx.globalAlpha = 1; ctx.save(); rr(x, y, w, ch, 34); ctx.clip(); ctx.fillStyle = LIME; ctx.fillRect(x, y + ch - 5, w * prog, 5); ctx.restore(); }
+  ctx.restore();
+}
+
+/* ---------- playback & export ---------- */
+let playing = false, raf = 0;
+function setStatus(s) { $("status").textContent = s; }
+const TYPES = ["video/mp4;codecs=avc1.4D0032,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+async function run(record, ti = 0) {
+  if (playing) return;
+  playing = true; $("play").disabled = $("rec").disabled = true; $("done").classList.remove("show");
+  const A = ac(); if (A.state === "suspended") await A.resume();
+  const dest = A.createMediaStreamDestination();
+  const out = A.createGain(); out.connect(dest); out.connect(A.destination);
+  // keep the recorded audio track continuous (inaudible signal), otherwise some browsers cut it short
+  const keep = A.createOscillator(), kg = A.createGain(); kg.gain.value = 0.0003; keep.frequency.value = 30;
+  keep.connect(kg); kg.connect(dest); keep.start();
+  bgActive = -1;
+  let rec = null, chunks = [], mime = "", failed = false;
+  if (record) {
+    const vs = cv.captureStream(30);
+    const stream = new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    while (ti < TYPES.length && !(window.MediaRecorder && MediaRecorder.isTypeSupported(TYPES[ti]))) ti++;
+    mime = TYPES[ti] || "";
+    try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12e6 }); }
+    catch (e) { setStatus("Цей браузер не вміє записувати відео. Відкрий сторінку в Safari або Chrome."); playing = false; $("play").disabled = $("rec").disabled = false; return; }
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    rec.onerror = () => { failed = true; };
+    rec.start(250);
+  }
+  const t0 = A.currentTime + 0.05;
+  const srcs = scheduleAudio(out, t0);
+  const dur = total();
+  const tick = () => {
+    const t = A.currentTime - t0;
+    drawFrame(Math.max(0, t));
+    if (record) setStatus(`Записую… ${Math.max(0, Math.ceil(dur - t))} с`);
+    if (t < dur) raf = setTimeout(tick, 1000 / 30);
+    else finish();
+  };
+  const finish = () => {
+    srcs.forEach((s) => { try { s.stop(); } catch (e) {} });
+    try { keep.stop(); } catch (e) {}
+    clips.forEach((c) => c.el.pause()); playing = false; $("play").disabled = $("rec").disabled = false;
+    if (!record) { setStatus(""); return; }
+    if (failed || rec.state === "inactive") {
+      if (ti + 1 < TYPES.length) { setStatus("Пробую інший формат…"); setTimeout(() => run(true, ti + 1), 300); }
+      else setStatus("Не вдалося записати відео в цьому браузері.");
+      return;
+    }
+    rec.onstop = () => {
+      const type = (mime || "video/webm").split(";")[0];
+      const ext = type.includes("mp4") ? "mp4" : "webm";
+      const blob = new Blob(chunks, { type });
+      const name = `actual-pool-${state.tpl || "top"}-${state.fmt && state.fmt !== "916" ? state.fmt + "-" : ""}${(state.genre || "reel").toLowerCase().replace(/[^a-z0-9а-яіїєґ]+/gi, "-")}.${ext}`;
+      lastFile = new File([blob], name, { type });
+      const url = URL.createObjectURL(blob); $("dl").href = url; $("dl").download = name;
+      $("share").style.display = navigator.canShare && navigator.canShare({ files: [lastFile] }) ? "" : "none";
+      $("done").classList.add("show");
+      setStatus(ext === "webm" ? "Готово (формат WebM — для Instagram краще відкрити сторінку в Safari на iPhone)." : "Готово ✓");
+      $("done").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    rec.stop();
+  };
+  raf = setTimeout(tick, 0);
+}
+let lastFile = null;
+$("play").onclick = () => run(false);
+$("rec").onclick = () => run(true);
+$("share").onclick = async () => { try { await navigator.share({ files: [lastFile] }); } catch (e) {} };
+
+applyFmt();
+// offline support once it's on https (GitHub Pages)
+if ("serviceWorker" in navigator && window.isSecureContext && location.hostname !== "localhost") navigator.serviceWorker.register("sw.js").catch(() => {});
+LOGO.onload = () => drawFrame(previewT());
+drawFrame(previewT());
+</script>
+</body>
+</html>
