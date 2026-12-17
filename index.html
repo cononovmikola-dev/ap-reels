@@ -96,6 +96,12 @@
     <label>Показ треків</label>
     <div class="seg" id="mode"><button data-v="one" class="on">По одному</button><button data-v="all">Одразу всі</button></div>
     </div>
+    <div id="hookWrap">
+    <label>Зачіп на початку (перші 2,5 с)</label>
+    <div class="seg" id="hook"><button data-v="1" class="on">Із зачепом</button><button data-v="0">Без зачепу</button></div>
+    <div id="hookBox"><input type="text" id="hookTxt" style="margin-top:10px">
+    <div class="hint" style="margin-top:6px">Рілс почнеться з дропу треку №1 і цього тексту, а потім піде звичайна частина. Так менше людей гортає далі.</div></div>
+    </div>
     <label>Посилання на бота в кінці</label>
     <div class="seg" id="cta"><button data-v="0" class="on">Без посилання</button><button data-v="1">Показати</button></div>
     <div class="row">
@@ -172,6 +178,13 @@ const TPL_HINT = {
   battle: "Два треки по черзі, в кінці «Пиши A або B». Збирає коментарі.",
   guess: "Трек грає без назви з таймером, у кінці назва відкривається.",
 };
+const HOOK_TXT = { top: "Цей трек — №1 цього тижня", new: "Цих треків ще ніхто не грає", day: "Цей трек рве танцпол", battle: "Який краще? Пиши A чи B" };
+// hook = first seconds: drop of track #1 + big text, before the usual part
+const hookOn = () => state.hook !== false && state.tpl !== "guess" && !!HOOK_TXT[state.tpl || "top"];
+const HK = () => (hookOn() ? 2.5 : 0);
+const T0 = () => INTRO + HK();
+const hookText = () => (state.hookTxt || "").trim() || HOOK_TXT[state.tpl || "top"];
+const hookFrom = () => { const a = audio[0]; return a && a.drop != null ? a.drop : Math.max(0, parseFloat((state.tracks[0] || {}).from) || 0); };
 const OUTRO = () => {
   const cta = state.cta ? 1.5 : 0;
   if (state.tpl === "guess") return REVEAL + 0.6 + cta;
@@ -212,6 +225,10 @@ function renderForm() {
   document.querySelectorAll("input[data-s]").forEach(r => { r.value = state[r.dataset.s] ?? (r.dataset.s === "zoom" ? 100 : 0); });
   $("zoomV").textContent = `${state.zoom || 100}%`;
   document.querySelectorAll("#cta button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.cta ? "1" : "0")));
+  $("hookWrap").style.display = HOOK_TXT[state.tpl || "top"] ? "" : "none";
+  document.querySelectorAll("#hook button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.hook !== false ? "1" : "0")));
+  $("hookBox").style.display = state.hook !== false ? "" : "none";
+  $("hookTxt").placeholder = HOOK_TXT[state.tpl || "top"] || ""; $("hookTxt").value = state.hookTxt || "";
   const box = $("tracks"); box.innerHTML = "";
   state.tracks.slice(0, used()).forEach((t, i) => {
     const d = document.createElement("div"); d.className = "track";
@@ -243,6 +260,7 @@ document.addEventListener("input", (e) => {
   if (el.dataset.s) { state[el.dataset.s] = +el.value; $("zoomV").textContent = `${state.zoom || 100}%`; }
   else if (el.dataset.k) { state.tracks[+el.dataset.i][el.dataset.k] = el.value; }
   else if (el.id === "genre" || el.id === "period") state[el.id] = el.value;
+  else if (el.id === "hookTxt") { state.hookTxt = el.value; save(); if (!playing) drawFrame(1.6); return; }
   else if (el.id === "slot") state.slot = +el.value;
   else if (el.id === "order") state.order = el.value;
   save(); if (!playing) drawFrame(previewT());
@@ -295,6 +313,7 @@ document.addEventListener("click", (e) => {
   if (b.parentElement && b.parentElement.id === "fit") { state.fit = b.dataset.v; save(); renderForm(); drawFrame(previewT()); }
   if (b.dataset.auto !== undefined) { autoStart(+b.dataset.auto); renderForm(); }
   if (b.id === "bgReset") { state.zoom = 100; state.shiftX = 0; state.shiftY = 0; save(); renderForm(); drawFrame(previewT()); }
+  if (b.parentElement && b.parentElement.id === "hook") { state.hook = b.dataset.v === "1"; save(); renderForm(); drawFrame(state.hook ? 1.6 : previewT()); }
   if (b.parentElement && b.parentElement.id === "cta") { state.cta = b.dataset.v === "1"; save(); renderForm(); drawFrame(previewT()); }
   if (b.parentElement && b.parentElement.id === "fmt") { state.fmt = b.dataset.v; save(); applyFmt(); drawFrame(previewT()); }
   if (b.parentElement && b.parentElement.id === "tpl") { state.tpl = b.dataset.v; if (state.tpl === "new" && state.slot > 3) state.slot = 3; save(); renderForm(); drawFrame(previewT()); }
@@ -613,15 +632,25 @@ async function decode(file) {
   return await new Promise((res, rej) => ac().decodeAudioData(ab, res, rej));
 }
 function scheduleAudio(dest, t0) {
-  const P = plan(), srcs = [];
+  const P = plan(), srcs = [], hk = HK();
+  if (hk && audio[0]) {
+    const a = audio[0], s = ac().createBufferSource(); s.buffer = a.buf;
+    const g = ac().createGain(), at = t0;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + 0.03);
+    g.gain.setValueAtTime(1, at + hk - 0.15); g.gain.linearRampToValueAtTime(0, at + hk);
+    s.connect(g); g.connect(dest);
+    s.start(at, Math.min(hookFrom(), Math.max(0, a.buf.duration - 0.1)), hk);
+    srcs.push(s);
+  }
   P.forEach((sl, k) => {
     const i = sl.i, a = audio[i]; if (!a) return;
     let st = sl.start, off = Math.max(0, parseFloat(state.tracks[i].from) || 0), L = sl.audioLen;
     // the first track starts with the video, no silent intro
-    if (k === 0) { const pre = Math.min(st, off); st -= pre; off -= pre; L += pre; }
+    let pre = 0;
+    if (k === 0) { pre = Math.min(st - hk, off); st -= pre; off -= pre; L += pre; }
     const at = t0 + st;
     const s = ac().createBufferSource(); s.buffer = a.buf;
-    const F = Math.min(L / 3, parseFloat(state.tracks[i].fade) || 0.25), Fin = k === 0 ? 0.03 : F;
+    const F = Math.min(L / 3, parseFloat(state.tracks[i].fade) || 0.25), Fin = k === 0 ? (hk ? Math.min(0.12, F) : 0.03) : F;
     const g = ac().createGain();
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + Fin);
     g.gain.setValueAtTime(1, at + L - F); g.gain.linearRampToValueAtTime(0, at + L);
@@ -635,7 +664,7 @@ function scheduleAudio(dest, t0) {
 /* ---------- timeline helpers ---------- */
 // play order → [{ i (track index), start, len }]
 function plan() {
-  const n = used(), out = []; let t = INTRO;
+  const n = used(), out = []; let t = T0();
   const down = state.tpl === "top" || !state.tpl ? state.order === "down" : false;
   for (let k = 0; k < n; k++) {
     const i = down ? n - 1 - k : k;
@@ -645,12 +674,12 @@ function plan() {
   }
   return out;
 }
-const playEndT = () => { const p = plan(); return p.length ? p[p.length - 1].start + p[p.length - 1].len : INTRO; };
+const playEndT = () => { const p = plan(); return p.length ? p[p.length - 1].start + p[p.length - 1].len : T0(); };
 const total = () => playEndT() + OUTRO();
 // which play-slot a rank occupies
 const slotOfRank = (rank, n) => state.order === "down" ? n - rank : rank - 1;
 const ease = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return 1 - Math.pow(1 - x, 4); };
-const previewT = () => { const p = plan()[0]; return p ? p.start + 0.6 * p.len : INTRO; };
+const previewT = () => { const p = plan()[0]; return p ? p.start + 0.6 * p.len : T0(); };
 
 /* ---------- drawing ---------- */
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -711,6 +740,7 @@ let PULSE = 0;
 // 1 on every kick of the track that's playing, decaying to 0 (needs BPM + drop)
 function beatPulse(t) {
   const P = plan(); if (!P.length) return 0;
+  if (t < HK()) { const a = audio[0]; if (!a || !a.bpm || a.drop == null) return 0; const beat = 60 / a.bpm, ph = ((((hookFrom() + t) - a.drop) % beat) + beat) % beat; return Math.exp(-ph / 0.11); }
   const ext = state.tpl === "guess" ? REVEAL : 0;
   let sl = P.find((x) => t >= x.start && t < x.start + x.len + ext);
   if (!sl && t < P[0].start) sl = P[0];
@@ -747,8 +777,10 @@ function drawFrame(t) {
   ctx.restore();
 }
 function drawOverlay(t, n) {
+  const hk = HK();
+  if (t < hk) { drawHook(t, hk); return; }
   // header
-  const h = ease(t, 0.05, 0.6);
+  const h = ease(t, hk + 0.05, hk + 0.6);
   ctx.save(); ctx.globalAlpha = h; ctx.translate(0, (1 - h) * -30);
   if (LOGO.complete) { const ls = 1 + 0.12 * PULSE; ctx.drawImage(LOGO, 70 + 33 * (1 - ls), 166 + 30 * (1 - ls), 66 * ls, 66 * 0.9 * ls); }
   ctx.fillStyle = WHITE; ctx.globalAlpha = h * 0.85; ctx.font = `500 26px ${MONO}`; ctx.textBaseline = "middle";
@@ -774,7 +806,7 @@ function drawOverlay(t, n) {
   const outroK = state.cta ? ease(t, playEnd + 0.2, playEnd + 0.8) : 0;
   for (let i = 0; i < n; i++) {
     const rank = i + 1, sl = P.find((x) => x.i === i);
-    const appear = state.mode === "all" ? INTRO - 0.6 + (state.order === "down" ? n - rank : rank - 1) * 0.17 : sl.start;
+    const appear = state.mode === "all" ? T0() - 0.6 + (state.order === "down" ? n - rank : rank - 1) * 0.17 : sl.start;
     const p = ease(t, appear, appear + 0.55);
     if (p <= 0) continue;
     const active = !!cur && cur.i === i;
@@ -782,6 +814,48 @@ function drawOverlay(t, n) {
     drawCard(i, y0 + i * (ch + gap), ch, p, active, prog, outroK, String(rank));
   }
   drawCTA(t);
+}
+// the hook: big text word by word over the drop of track #1
+function drawHook(t, hk) {
+  const out = 1 - ease(t, hk - 0.28, hk);
+  ctx.save(); ctx.globalAlpha = out;
+  ctx.fillStyle = "rgba(0,0,0,.38)"; ctx.fillRect(-W, 0, W * 3, H);
+  if (LOGO.complete) { const ls = 1 + 0.12 * PULSE; ctx.drawImage(LOGO, 70 + 33 * (1 - ls), 166 + 30 * (1 - ls), 66 * ls, 66 * 0.9 * ls); }
+  ctx.fillStyle = WHITE; ctx.globalAlpha = out * 0.85; ctx.font = `500 26px ${MONO}`; ctx.textBaseline = "middle";
+  spaced("ACTUAL POOL", 152, 196, 7); ctx.textBaseline = "alphabetic"; ctx.globalAlpha = out;
+  // lay the words out in lines, shrink the font until it fits in 4 lines
+  const words = hookText().split(/\s+/).filter(Boolean), maxW = W - 150;
+  let fs = 124, lines;
+  for (;;) {
+    ctx.font = `800 ${fs}px ${SANS}`; lines = [[]]; let lw = 0; const sp = ctx.measureText(" ").width;
+    words.forEach((w) => { const ww = ctx.measureText(w).width; if (lines[lines.length - 1].length && lw + sp + ww > maxW) { lines.push([]); lw = 0; } lw += (lw ? sp : 0) + ww; lines[lines.length - 1].push(w); });
+    const wide = Math.max(...lines.map((l) => ctx.measureText(l.join(" ")).width));
+    if ((lines.length <= 4 && wide <= maxW) || fs <= 60) break; fs -= 8;
+  }
+  const lh = fs * 1.08, y0 = 900 - (lines.length * lh) / 2 + fs * 0.8, sp = ctx.measureText(" ").width;
+  const sc = 1 + 0.035 * PULSE;
+  ctx.translate(W / 2, 900); ctx.scale(sc, sc); ctx.translate(-W / 2, -900);
+  let k = 0;
+  lines.forEach((l, li) => {
+    let x = (W - ctx.measureText(l.join(" ")).width) / 2;
+    l.forEach((w, wi) => {
+      const p = ease(t, 0.04 + k * 0.11, 0.3 + k * 0.11), ww = ctx.measureText(w).width;
+      const last = li === lines.length - 1 && wi === l.length - 1;
+      if (p > 0) {
+        ctx.save(); ctx.globalAlpha = out * p;
+        const cx = x + ww / 2, cy = y0 + li * lh - fs * 0.35, z = 0.6 + 0.4 * p;
+        ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-cx, -cy);
+        if (last) { ctx.shadowColor = "rgba(200,255,0,.55)"; ctx.shadowBlur = 40 + 40 * PULSE; }
+        ctx.fillStyle = last ? LIME : WHITE; ctx.fillText(w, x, y0 + li * lh);
+        ctx.restore();
+      }
+      x += ww + sp; k++;
+    });
+  });
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = out;
+  eqBars(W / 2 - 220, 1230, 440, 90, true, 26, ease(t, 0.3, 0.7));
+  ctx.restore();
 }
 function pill(txt, y, a, filled) {
   if (a <= 0) return;
@@ -875,7 +949,7 @@ function drawNew(t) {
   const P = plan(), n = P.length, cur = P.find((x) => t >= x.start && t < x.start + x.len);
   const gap = 12, h = Math.min(150, Math.floor((1000 - gap * (n - 1)) / n)), y0 = 590;
   P.forEach((sl, k) => {
-    const appear = state.mode === "all" ? INTRO - 0.4 + k * 0.08 : sl.start - 0.15;
+    const appear = state.mode === "all" ? T0() - 0.4 + k * 0.08 : sl.start - 0.15;
     const p = ease(t, appear, appear + 0.4);
     if (p <= 0) return;
     const active = !!cur && cur.i === sl.i, prog = active ? (t - sl.start) / sl.len : 0;
