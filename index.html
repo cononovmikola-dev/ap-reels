@@ -94,7 +94,8 @@
     </div>
     <div id="topOnly">
     <label>Показ треків</label>
-    <div class="seg" id="mode"><button data-v="one" class="on">По одному</button><button data-v="all">Одразу всі</button></div>
+    <div class="seg" id="mode"><button data-v="tease" class="on" id="teaseBtn">Інтрига</button><button data-v="one">По одному</button><button data-v="all">Одразу всі</button></div>
+    <div class="hint" id="teaseHint" style="margin-top:6px">Усі місця видно одразу, але назви сховані. На №1 іде відлік «заграє через 5 с», назва відкривається, коли трек починає грати.</div>
     </div>
     <div id="hookWrap">
     <label>Зачіп на початку (перші 2,5 с)</label>
@@ -205,6 +206,7 @@ const DEF = [
 let state = { tpl: "top", genre: "Afro House", period: "Цього тижня", mode: "one", slot: 4, order: "down", tracks: DEF, fit: "fill", zoom: 100, shiftX: 0, shiftY: 0 };
 try { const s = JSON.parse(localStorage.getItem("ap-reel") || "null"); if (s) state = { ...state, ...s }; } catch (e) {}
 state.tpl ||= "top";
+if (!state.v2) { state.mode = "tease"; state.hook = true; state.v2 = 1; }
 const audio = []; // per-track { buf, name }
 
 const used = () => NEED[state.tpl] || Math.min(state.tracks.length, state.tpl === "new" ? 8 : 5);
@@ -220,7 +222,9 @@ function renderForm() {
   document.querySelectorAll(".topOnly").forEach(el => el.style.visibility = isTop ? "" : "hidden");
   $("genre").value = state.genre; $("period").value = state.period;
   $("slot").value = String(state.slot); $("order").value = state.order; $("lead").value = String(state.lead ?? 1);
-  document.querySelectorAll("#mode button").forEach(b => b.classList.toggle("on", b.dataset.v === state.mode));
+  const md = !isTop && state.mode === "tease" ? "one" : state.mode;
+  document.querySelectorAll("#mode button").forEach(b => b.classList.toggle("on", b.dataset.v === md));
+  $("teaseBtn").style.display = isTop ? "" : "none"; $("teaseHint").style.display = isTop && md === "tease" ? "" : "none";
   document.querySelectorAll("#fit button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.fit || "fill")));
   document.querySelectorAll("input[data-s]").forEach(r => { r.value = state[r.dataset.s] ?? (r.dataset.s === "zoom" ? 100 : 0); });
   $("zoomV").textContent = `${state.zoom || 100}%`;
@@ -804,14 +808,15 @@ function drawOverlay(t, n) {
   const cur = P.find((x) => t >= x.start && t < x.start + x.len);
   const ch = n <= 3 ? 196 : 158, gap = n <= 3 ? 24 : 18, y0 = n <= 3 ? 790 : 660;
   const outroK = state.cta ? ease(t, playEnd + 0.2, playEnd + 0.8) : 0;
+  const tease = state.mode === "tease";
   for (let i = 0; i < n; i++) {
     const rank = i + 1, sl = P.find((x) => x.i === i);
-    const appear = state.mode === "all" ? T0() - 0.6 + (state.order === "down" ? n - rank : rank - 1) * 0.17 : sl.start;
+    const appear = state.mode === "all" || tease ? T0() - 0.6 + (state.order === "down" ? n - rank : rank - 1) * 0.17 : sl.start;
     const p = ease(t, appear, appear + 0.55);
     if (p <= 0) continue;
     const active = !!cur && cur.i === i;
     const prog = active ? (t - sl.start) / sl.len : 0;
-    drawCard(i, y0 + i * (ch + gap), ch, p, active, prog, outroK, String(rank));
+    drawCard(i, y0 + i * (ch + gap), ch, p, active, prog, outroK, String(rank), tease ? ease(t, sl.start, sl.start + 0.45) : 1, sl.start - t);
   }
   drawCTA(t);
 }
@@ -995,21 +1000,41 @@ function drawBattle(t) {
   pill("Пиши A або B у коментарях 👇", 1450, ease(t, end + 0.1, end + 0.7), false);
 }
 function spaced(text, x, y, sp) { for (const ch of text) { ctx.fillText(ch, x, y); x += ctx.measureText(ch).width + sp; } }
-function drawCard(i, y, ch, p, active, prog, dim, label) {
+function drawCard(i, y, ch, p, active, prog, dim, label, rev = 1, until = 0) {
   const tr = state.tracks[i], x = 60, w = W - 120;
+  const top1 = state.tpl === "top" && i === 0, tt0 = performance.now() / 1000;
   ctx.save();
   ctx.globalAlpha = p * (1 - dim * 0.15);
-  const sc = active ? 1 + 0.018 * PULSE : 0.965;
+  const bump = rev > 0 && rev < 1 ? Math.sin(rev * Math.PI) * (top1 ? 0.06 : 0.03) : 0;
+  const sc = (active ? 1 + 0.018 * PULSE : 0.965) + bump;
   ctx.translate(W / 2, y + ch / 2 + (1 - p) * 60); ctx.scale(sc, sc); ctx.translate(-W / 2, -(y + ch / 2));
   ctx.shadowColor = active ? `rgba(200,255,0,${0.22 + 0.3 * PULSE})` : "rgba(0,0,0,.4)"; ctx.shadowBlur = active ? 60 + 40 * PULSE : 40;
   rr(x, y, w, ch, 34); ctx.fillStyle = active ? "rgba(12,12,12,.84)" : "rgba(12,12,12,.62)"; ctx.fill(); ctx.shadowBlur = 0;
-  ctx.lineWidth = 2; ctx.strokeStyle = active ? LIME : "rgba(242,240,233,.14)"; ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = active ? LIME : "rgba(242,240,233,.14)";
+  if (rev < 1 && top1) { ctx.lineWidth = 3; ctx.strokeStyle = `rgba(200,255,0,${0.45 + 0.35 * Math.sin(tt0 * 5)})`; }
+  ctx.stroke();
   // rank
   ctx.fillStyle = active || (state.tpl === "top" && i === 0) ? LIME : WHITE; ctx.font = `700 ${ch * 0.6}px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(label || String(i + 1), x + 90, y + ch / 2 + 4); ctx.textAlign = "left";
   // text
   const tx = x + 170, tw = w - 170 - 90;
   ctx.textBaseline = "alphabetic";
+  // locked: name hidden until the track starts playing
+  if (rev < 1) {
+    ctx.save(); ctx.globalAlpha *= 1 - rev;
+    const big = ch > 160 ? 46 : 40, small = ch > 160 ? 26 : 23;
+    if (top1) {
+      ctx.font = `600 ${small}px ${MONO}`; ctx.fillStyle = LIME; spaced("ТОП-1 · СКОРО", tx, y + ch / 2 - big * 0.45, 4);
+      const sec = Math.max(1, Math.ceil(until));
+      ctx.font = `700 ${big}px ${SANS}`; ctx.fillStyle = WHITE; ctx.fillText(`Заграє через ${sec} с`, tx, y + ch / 2 + big * 0.75);
+    } else {
+      ctx.font = `600 ${small}px ${MONO}`; ctx.fillStyle = "rgba(242,240,233,.5)"; spaced("СКОРО ЗАГРАЄ", tx, y + ch / 2 - big * 0.45, 4);
+      ctx.font = `700 ${big}px ${SANS}`; ctx.fillStyle = WHITE; ctx.fillText("? ? ?", tx, y + ch / 2 + big * 0.75);
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha *= rev;
+  if (rev < 1) ctx.translate(0, (1 - rev) * 24);
   ctx.font = `500 ${ch > 160 ? 32 : 28}px ${SANS}`; ctx.fillStyle = "rgba(242,240,233,.65)";
   const meta = (tr.meta || state.genre || "").toUpperCase();
   const titleSize = ch > 160 ? 48 : 42;
@@ -1029,6 +1054,7 @@ function drawCard(i, y, ch, p, active, prog, dim, label) {
     ctx.globalAlpha = p * (active ? 1 : 0.35); ctx.fillStyle = LIME; rr(ex + k * 13, ey - bh, 7, bh, 3); ctx.fill();
   }
   if (active) { ctx.globalAlpha = 1; ctx.save(); rr(x, y, w, ch, 34); ctx.clip(); ctx.fillStyle = LIME; ctx.fillRect(x, y + ch - 5, w * prog, 5); ctx.restore(); }
+  if (rev > 0 && rev < 1) { ctx.save(); ctx.globalAlpha = (1 - rev) * (top1 ? 0.55 : 0.3); rr(x, y, w, ch, 34); ctx.fillStyle = LIME; ctx.fill(); ctx.restore(); }
   ctx.restore();
 }
 

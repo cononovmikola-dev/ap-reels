@@ -1,5 +1,5 @@
 // network first, cache as fallback, so updates arrive but the app also opens offline
-const C = "ap-reels-v1";
+const C = "ap-reels-v2";
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(["./", "index.html", "manifest.json", "icon-180.png", "icon-512.png"]))); });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
