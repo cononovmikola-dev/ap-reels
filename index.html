@@ -379,11 +379,20 @@ function syncBg(t, live) {
   const r = clipAt(t); if (!r) return;
   const c = clips[r.k], el = c.el;
   if (r.k !== bgActive) {
-    if (bgActive >= 0 && clips[bgActive]) clips[bgActive].el.pause();
-    bgActive = r.k; el.currentTime = r.local; if (live) el.play().catch(() => {});
+    const prev = bgActive >= 0 ? clips[bgActive] : null;
+    bgActive = r.k;
+    if (Math.abs(el.currentTime - r.local) > 0.25) el.currentTime = r.local; // the next clip is usually pre-seeked already
+    if (live) el.play().catch(() => {});
+    if (prev && prev !== c) prev.el.pause();
     const nx = clips[(r.k + 1) % clips.length]; if (nx !== c && nx.el.paused) nx.el.currentTime = nx.from; // pre-seek the next clip
-  } else if (Math.abs(el.currentTime - r.local) > (live ? 0.4 : 0.05)) el.currentTime = r.local;
-  if (live && el.paused) el.play().catch(() => {});
+  } else if (!live) {
+    if (Math.abs(el.currentTime - r.local) > 0.05) el.currentTime = r.local;
+  } else {
+    // while playing, let the video run on its own: chasing the clock with seeks makes iPhone Safari stall again and again
+    const end = (el.duration || 0) - 0.15;
+    if (end > c.from + 0.3 && el.currentTime >= end && !el.seeking) el.currentTime = c.from;
+    if (el.paused && !el.seeking) el.play().catch(() => {});
+  }
 }
 renderClips();
 
@@ -719,7 +728,7 @@ function bgVideo(t) {
   if (!clips.length) return false;
   syncBg(t, playing);
   const bgv = clips[bgActive] && clips[bgActive].el;
-  if (!bgv || bgv.readyState < 1) return false; // mid-seek still paints the last decoded frame
+  if (!bgv || bgv.readyState < 2 || bgv.seeking) return false; // caller shows the last good frame instead
   const vw = bgv.videoWidth, vh = bgv.videoHeight; if (!vw) return false;
   const z = (state.zoom || 100) / 100, sx = (state.shiftX || 0) / 100, sy = (state.shiftY || 0) / 100;
   const cover = Math.max(CW / vw, CH / vh);
@@ -741,6 +750,7 @@ function bgVideo(t) {
   return true;
 }
 let PULSE = 0;
+const snap = document.createElement("canvas"); let snapOk = false;
 // 1 on every kick of the track that's playing, decaying to 0 (needs BPM + drop)
 function beatPulse(t) {
   const P = plan(); if (!P.length) return 0;
@@ -770,7 +780,11 @@ function wavePeaks(i, bins) {
 function drawFrame(t) {
   const n = used();
   PULSE = playing || t > 0 ? beatPulse(t) : 0;
-  if (clips.length) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, CW, CH); bgVideo(t); } else lights(t);
+  if (clips.length) {
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, CW, CH);
+    if (bgVideo(t)) { if (snap.width !== CW / 2 || snap.height !== CH / 2) { snap.width = CW / 2; snap.height = CH / 2; } snap.getContext("2d").drawImage(cv, 0, 0, CW / 2, CH / 2); snapOk = true; }
+    else if (snapOk) ctx.drawImage(snap, 0, 0, CW, CH); // hold the last frame while the next clip warms up
+  } else lights(t);
   // scrims
   let g = ctx.createLinearGradient(0, 0, 0, CH);
   g.addColorStop(0, "rgba(0,0,0,.65)"); g.addColorStop(.28, "rgba(0,0,0,0)"); g.addColorStop(.4, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.75)");
@@ -1121,8 +1135,9 @@ async function run(record, ti = 0) {
   raf = setTimeout(tick, 0);
 }
 let lastFile = null;
-$("play").onclick = () => run(false);
-$("rec").onclick = () => run(true);
+const warmClips = () => clips.forEach((c) => { c.el.muted = true; c.el.play().then(() => { if (!playing || clips[bgActive] !== c) c.el.pause(); }).catch(() => {}); });
+$("play").onclick = () => { warmClips(); run(false); };
+$("rec").onclick = () => { warmClips(); run(true); };
 $("share").onclick = async () => { try { await navigator.share({ files: [lastFile] }); } catch (e) {} };
 
 applyFmt();
