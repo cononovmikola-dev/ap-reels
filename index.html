@@ -72,6 +72,8 @@
   </div>
 
   <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+  <button class="btn add" id="tapMark" style="display:none;background:var(--lime);color:#0A0A0A;padding:22px;font-size:19px">🎯 Новий трек!</button>
+  <button class="btn add" id="guide"></button>
   <div class="status" id="status"></div>
   <div class="done" id="done">
     <button id="share">Зберегти відео</button>
@@ -80,17 +82,33 @@
 
   <div class="card">
     <h2>Шаблон</h2>
-    <div class="seg" id="tpl"><button data-v="top" class="on">Топ</button><button data-v="new">Новинки</button><button data-v="day">Трек дня</button><button data-v="battle">Батл</button><button data-v="guess">Вгадай</button></div>
+    <div class="seg" id="tpl"><button data-v="top" class="on">Топ</button><button data-v="new">Новинки</button><button data-v="day">Трек дня</button><button data-v="battle">Батл</button><button data-v="guess">Вгадай</button><button data-v="live">🎥 Лайв</button></div>
     <div class="hint" id="tplHint" style="margin-top:8px"></div>
     <label>Формат</label>
     <div class="seg" id="fmt"><button data-v="916" class="on">9:16 Рілс</button><button data-v="45">4:5 Стрічка</button><button data-v="11">1:1</button></div>
+  </div>
+
+  <div class="card" id="liveCard" style="display:none">
+    <h2>Лайв-відео</h2>
+    <label class="btn add" for="bgFile" style="text-align:center;margin:0">🎬 Вибрати відео зі звуком</label>
+    <div class="hint" id="liveInfo" style="margin-top:8px"></div>
+    <div class="row">
+      <div><label>Почати з секунди</label><input type="number" inputmode="decimal" id="liveFrom" placeholder="0"></div>
+      <div><label>Тривалість, с</label><input type="number" inputmode="decimal" id="liveLen" placeholder="до кінця"></div>
+    </div>
+    <button class="btn add" id="markBtn">🎯 Відмітити переходи</button>
+    <div class="hint" style="margin-top:6px">Відео заграє, а ти тисни велику кнопку щоразу, коли заходить новий трек. Точний час можна підправити нижче, у треках.</div>
+    <label>Відлік 3-2-1 перед переходом</label>
+    <div class="seg" id="liveCd"><button data-v="1">Показати</button><button data-v="0">Без відліку</button></div>
+    <label>Плашка з назвою</label>
+    <div class="seg" id="livePos"><button data-v="low">Внизу</button><button data-v="top">Вгорі</button></div>
   </div>
 
   <div class="card">
     <h2>Заголовок</h2>
     <div class="row">
       <div><label>Жанр</label><input type="text" id="genre" value="Afro House"></div>
-      <div><label>Період</label><input type="text" id="period" value="Цього тижня"></div>
+      <div class="noLive"><label>Період</label><input type="text" id="period" value="Цього тижня"></div>
     </div>
     <div id="topOnly">
     <label>Показ треків</label>
@@ -101,27 +119,27 @@
     <label>Зачіп на початку (перші 2,5 с)</label>
     <div class="seg" id="hook"><button data-v="1" class="on">Із зачепом</button><button data-v="0">Без зачепу</button></div>
     <div id="hookBox"><input type="text" id="hookTxt" style="margin-top:10px">
-    <div class="hint" style="margin-top:6px">Рілс почнеться з дропу треку №1 і цього тексту, а потім піде звичайна частина. Так менше людей гортає далі.</div></div>
+    <div class="hint noLive" style="margin-top:6px">Рілс почнеться з дропу треку №1 і цього тексту, а потім піде звичайна частина. Так менше людей гортає далі.</div></div>
     </div>
     <label>Посилання на бота в кінці</label>
     <div class="seg" id="cta"><button data-v="0" class="on">Без посилання</button><button data-v="1">Показати</button></div>
-    <div class="row">
+    <div class="noLive"><div class="row">
       <div><label>Секунд на трек (для всіх)</label>
         <select id="slot"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option><option>25</option><option>30</option></select></div>
       <div class="topOnly"><label>Порядок</label>
         <select id="order"><option value="down" selected>Від №3 до №1</option><option value="up">Від №1 до №3</option></select></div>
     </div>
     <label>Авто-старт: що перед дропом</label>
-    <select id="lead"><option value="0">Одразу з дропу</option><option value="1" selected>1 такт розгону (~2 с)</option><option value="2">2 такти (~4 с)</option><option value="4">4 такти (~8 с)</option></select>
+    <select id="lead"><option value="0">Одразу з дропу</option><option value="1" selected>1 такт розгону (~2 с)</option><option value="2">2 такти (~4 с)</option><option value="4">4 такти (~8 с)</option></select></div>
   </div>
 
   <div class="card">
     <h2>Треки</h2>
-    <label class="btn add" for="multiAf" style="text-align:center;margin:0 0 12px">🎵 Вибрати кілька треків одразу</label>
+    <label class="btn add noLive" for="multiAf" style="text-align:center;margin:0 0 12px">🎵 Вибрати кілька треків одразу</label>
     <input type="file" id="multiAf" multiple>
     <div id="tracks"></div>
     <button class="btn add" id="addT">+ Додати трек</button>
-    <div class="hint" style="margin-top:8px">Звук до треку необов'язковий. «З секунди» — звідки почати шматок (наприклад, з дропу).</div>
+    <div class="hint noLive" style="margin-top:8px">Звук до треку необов'язковий. «З секунди» — звідки почати шматок (наприклад, з дропу).</div>
   </div>
 
   <div class="card">
@@ -178,15 +196,19 @@ const TPL_HINT = {
   day: "Один трек на весь екран — новинка чи бомба тижня.",
   battle: "Два треки по черзі, в кінці «Пиши A або B». Збирає коментарі.",
   guess: "Трек грає без назви з таймером, у кінці назва відкривається.",
+  live: "Твоє відео за пультом із його власним звуком, а зверху анімація: зачіп, відлік, спалах на переході й назва треку.",
 };
-const HOOK_TXT = { top: "Цей трек — №1 цього тижня", new: "Цих треків ще ніхто не грає", day: "Цей трек рве танцпол", battle: "Який краще? Пиши A чи B" };
+const HOOK_TXT = { top: "Цей трек — №1 цього тижня", new: "Цих треків ще ніхто не грає", day: "Цей трек рве танцпол", battle: "Який краще? Пиши A чи B", live: "Чекай на другий трек" };
+const isLive = () => state.tpl === "live";
 // hook = first seconds: drop of track #1 + big text, before the usual part
-const hookOn = () => state.hook !== false && state.tpl !== "guess" && !!HOOK_TXT[state.tpl || "top"];
+const hookOn = () => state.hook !== false && state.tpl !== "guess" && !isLive() && !!HOOK_TXT[state.tpl || "top"];
 const HK = () => (hookOn() ? 2.5 : 0);
 const T0 = () => INTRO + HK();
-const hookText = () => (state.hookTxt || "").trim() || HOOK_TXT[state.tpl || "top"];
+const hookKey = () => (isLive() ? "liveTxt" : "hookTxt");
+const hookText = () => (state[hookKey()] || "").trim() || HOOK_TXT[state.tpl || "top"];
 const hookFrom = () => { const a = audio[0]; return a && a.drop != null ? a.drop : Math.max(0, parseFloat((state.tracks[0] || {}).from) || 0); };
 const OUTRO = () => {
+  if (isLive()) return 0;
   const cta = state.cta ? 1.5 : 0;
   if (state.tpl === "guess") return REVEAL + 0.6 + cta;
   if (state.tpl === "battle") return 2.2 + cta;
@@ -209,8 +231,8 @@ state.tpl ||= "top";
 if (!state.v2) { state.mode = "tease"; state.hook = true; state.v2 = 1; }
 const audio = []; // per-track { buf, name }
 
-const used = () => NEED[state.tpl] || Math.min(state.tracks.length, state.tpl === "new" ? 8 : 5);
-function ensureTracks() { const k = NEED[state.tpl] || (state.tpl === "new" ? 5 : 1); while (state.tracks.length < k) state.tracks.push({ artist: "Artist", title: `Track #${state.tracks.length + 1}`, meta: "" }); }
+const used = () => isLive() ? (state.liveN || 2) : NEED[state.tpl] || Math.min(state.tracks.length, state.tpl === "new" ? 8 : 5);
+function ensureTracks() { const k = NEED[state.tpl] || (isLive() ? used() : state.tpl === "new" ? 5 : 1); while (state.tracks.length < k) state.tracks.push({ artist: "Artist", title: `Track #${state.tracks.length + 1}`, meta: "" }); }
 const save = () => { try { localStorage.setItem("ap-reel", JSON.stringify(state)); } catch (e) {} };
 
 function renderForm() {
@@ -232,15 +254,24 @@ function renderForm() {
   $("hookWrap").style.display = HOOK_TXT[state.tpl || "top"] ? "" : "none";
   document.querySelectorAll("#hook button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.hook !== false ? "1" : "0")));
   $("hookBox").style.display = state.hook !== false ? "" : "none";
-  $("hookTxt").placeholder = HOOK_TXT[state.tpl || "top"] || ""; $("hookTxt").value = state.hookTxt || "";
+  $("hookTxt").placeholder = HOOK_TXT[state.tpl || "top"] || ""; $("hookTxt").value = state[hookKey()] || "";
+  const lv = isLive();
+  document.querySelectorAll(".noLive").forEach(el => el.style.display = lv ? "none" : "");
+  $("liveCard").style.display = lv ? "" : "none";
+  $("liveLen").value = state.liveLen || ""; $("liveFrom").value = (clips[0] && clips[0].from) || "";
+  document.querySelectorAll("#liveCd button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.liveCd !== false ? "1" : "0")));
+  document.querySelectorAll("#livePos button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.livePos || "low")));
+  $("guide").textContent = state.guide ? "Сховати кнопки Instagram" : "👁 Показати, де будуть кнопки Instagram";
+  liveInfo();
   const box = $("tracks"); box.innerHTML = "";
   state.tracks.slice(0, used()).forEach((t, i) => {
     const d = document.createElement("div"); d.className = "track";
     const lab = state.tpl === "battle" ? (i ? "B" : "A") : NEED[state.tpl] ? "Трек" : `№${i + 1}`;
     d.innerHTML = `
-      <div class="tn">${lab}<span>${used() > 1 && i > 0 ? `<button class="x" data-up="${i}">↑ Вище</button>` : ""}${isList && state.tracks.length > 1 ? `<button class="x" data-del="${i}">Видалити</button>` : ""}</span></div>
+      <div class="tn">${lab}<span>${used() > 1 && i > 0 ? `<button class="x" data-up="${i}">↑ Вище</button>` : ""}${(isList && state.tracks.length > 1) || (isLive() && used() > 1) ? `<button class="x" data-del="${i}">Видалити</button>` : ""}</span></div>
       <div class="row"><div><label>Артист</label><input type="text" data-k="artist" data-i="${i}"></div>
       <div><label>Назва</label><input type="text" data-k="title" data-i="${i}"></div></div>
+      ${lv ? (i ? `<label>Заходить на секунді (час у твоєму відео)</label><div class="file"><button class="btn" data-nudge="-0.1" data-i="${i}">−0,1</button><input type="number" inputmode="decimal" step="0.1" placeholder="не відмічено" data-k="at" data-i="${i}"><button class="btn" data-nudge="0.1" data-i="${i}">+0,1</button></div>` : `<div class="hint" style="margin-top:6px">Грає від початку відео.</div>`) : `
       <label>Підпис (необов'язково, напр. «122 BPM»)</label><input type="text" data-k="meta" data-i="${i}">
       <label>Звук</label>
       <div class="file"><label class="btn" for="af${i}">Вибрати аудіо</label><span>${audio[i] ? audio[i].name : "без звуку"}</span>
@@ -249,13 +280,13 @@ function renderForm() {
       ${audio[i] && audio[i].drop != null ? `<div class="hint" style="margin-top:6px">Дроп ≈ ${mmss(audio[i].drop)}${audio[i].bpm ? ` · ${audio[i].bpm} BPM` : ""} → старт з ${mmss(+state.tracks[i].from || 0)}</div>` : ""}
       <div class="row"><div><label>Скільки звучить, с</label><input type="number" inputmode="decimal" min="1" max="60" placeholder="як усі (${state.slot})" data-k="len" data-i="${i}"></div>
       <div><label>Плавний вхід/вихід</label><select data-k="fade" data-i="${i}"><option value="">Звичайний</option><option value="0.05">Без</option><option value="1">Довгий</option></select></div></div>
-      <input type="file" id="af${i}" data-af="${i}">`;
+      <input type="file" id="af${i}" data-af="${i}">`}`;
     box.appendChild(d);
     d.querySelectorAll("[data-k]").forEach(inp => { inp.value = t[inp.dataset.k] ?? ""; });
   });
   document.querySelectorAll("#descFor button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.descFor || "ig")));
   setTimeout(renderDesc, 0);
-  $("addT").style.display = !isList || state.tracks.length >= (isTop ? 5 : 8) ? "none" : "";
+  $("addT").style.display = lv ? (used() >= 8 ? "none" : "") : !isList || state.tracks.length >= (isTop ? 5 : 8) ? "none" : "";
 }
 renderForm();
 
@@ -264,9 +295,11 @@ document.addEventListener("input", (e) => {
   if (el.dataset.s) { state[el.dataset.s] = +el.value; $("zoomV").textContent = `${state.zoom || 100}%`; }
   else if (el.dataset.k) { state.tracks[+el.dataset.i][el.dataset.k] = el.value; }
   else if (el.id === "genre" || el.id === "period") state[el.id] = el.value;
-  else if (el.id === "hookTxt") { state.hookTxt = el.value; save(); if (!playing) drawFrame(1.6); return; }
+  else if (el.id === "hookTxt") { state[hookKey()] = el.value; save(); if (!playing) drawFrame(1.6); return; }
   else if (el.id === "slot") state.slot = +el.value;
   else if (el.id === "order") state.order = el.value;
+  else if (el.id === "liveLen") state.liveLen = el.value;
+  else if (el.id === "liveFrom") { if (clips[0]) clips[0].from = Math.max(0, parseFloat(el.value) || 0); renderClips(); }
   save(); if (!playing) drawFrame(previewT());
   if (e.target.id !== "desc") renderDesc();
 });
@@ -313,17 +346,21 @@ document.addEventListener("click", (e) => {
   }
   if (b.parentElement && b.parentElement.id === "descFor") { state.descFor = b.dataset.v; save(); renderForm(); }
   if (b.id === "copyDesc") copyDesc();
-  if (b.dataset.del !== undefined) { const i = +b.dataset.del; state.tracks.splice(i, 1); audio.splice(i, 1); save(); renderForm(); drawFrame(previewT()); }
+  if (b.dataset.del !== undefined) { const i = +b.dataset.del; if (isLive()) state.liveN = Math.max(1, used() - 1); state.tracks.splice(i, 1); audio.splice(i, 1); save(); renderForm(); drawFrame(previewT()); }
   if (b.parentElement && b.parentElement.id === "fit") { state.fit = b.dataset.v; save(); renderForm(); drawFrame(previewT()); }
   if (b.dataset.auto !== undefined) { autoStart(+b.dataset.auto); renderForm(); }
+  if (b.dataset.nudge) { const tr = state.tracks[+b.dataset.i]; tr.at = String(Math.max(0, +((parseFloat(tr.at) || 0) + +b.dataset.nudge).toFixed(2))); save(); renderForm(); drawFrame(Math.max(0, +tr.at - liveFrom() + 0.5)); }
+  if (b.id === "guide") { state.guide = !state.guide; save(); renderForm(); if (!playing) drawFrame(previewT()); }
+  if (b.parentElement && b.parentElement.id === "liveCd") { state.liveCd = b.dataset.v === "1"; save(); renderForm(); }
+  if (b.parentElement && b.parentElement.id === "livePos") { state.livePos = b.dataset.v; save(); renderForm(); drawFrame(previewT()); }
   if (b.id === "bgReset") { state.zoom = 100; state.shiftX = 0; state.shiftY = 0; save(); renderForm(); drawFrame(previewT()); }
   if (b.parentElement && b.parentElement.id === "hook") { state.hook = b.dataset.v === "1"; save(); renderForm(); drawFrame(state.hook ? 1.6 : previewT()); }
   if (b.parentElement && b.parentElement.id === "cta") { state.cta = b.dataset.v === "1"; save(); renderForm(); drawFrame(previewT()); }
   if (b.parentElement && b.parentElement.id === "fmt") { state.fmt = b.dataset.v; save(); applyFmt(); drawFrame(previewT()); }
-  if (b.parentElement && b.parentElement.id === "tpl") { state.tpl = b.dataset.v; if (state.tpl === "new" && state.slot > 3) state.slot = 3; save(); renderForm(); drawFrame(previewT()); }
+  if (b.parentElement && b.parentElement.id === "tpl") { state.tpl = b.dataset.v; bgActive = -1; if (state.tpl === "new" && state.slot > 3) state.slot = 3; save(); renderForm(); drawFrame(previewT()); }
   if (b.parentElement && b.parentElement.id === "mode") { state.mode = b.dataset.v; save(); renderForm(); drawFrame(previewT()); }
 });
-$("addT").onclick = () => { state.tracks.push({ artist: "Artist", title: `Track #${state.tracks.length + 1}`, meta: "" }); save(); renderForm(); drawFrame(previewT()); };
+$("addT").onclick = () => { if (isLive()) { state.liveN = used() + 1; ensureTracks(); state.tracks[used() - 1].at = ""; save(); renderForm(); return; } state.tracks.push({ artist: "Artist", title: `Track #${state.tracks.length + 1}`, meta: "" }); save(); renderForm(); drawFrame(previewT()); };
 $("bgFile").onchange = (e) => {
   for (const f of [...e.target.files].slice(0, 10 - clips.length)) {
     const el = document.createElement("video");
@@ -349,7 +386,7 @@ function renderClips() {
     box.appendChild(d);
   });
   if (!clips.length) box.innerHTML = '<div class="hint" style="margin-top:8px">Без відео — клубні вогні.</div>';
-  $("clipOpts").style.display = clips.length > 1 ? "" : "none";
+  $("clipOpts").style.display = clips.length > 1 && !isLive() ? "" : "none"; liveInfo();
   document.querySelectorAll("#clipMode button").forEach(b => b.classList.toggle("on", b.dataset.v === (state.clipMode || "track")));
 }
 document.addEventListener("input", (e) => {
@@ -376,6 +413,11 @@ function clipAt(t) {
   return { k, local: c.from + ((t - segStart) % sp) };
 }
 function syncBg(t, live) {
+  if (isLive()) { // one clip, and it is the clock itself: never seek it while it plays
+    bgActive = 0; const el = clips[0].el, at = Math.min(clips[0].from + t, Math.max(0, (el.duration || 1e9) - 0.05));
+    if (!live && Math.abs(el.currentTime - at) > 0.05) el.currentTime = at;
+    return;
+  }
   const r = clipAt(t); if (!r) return;
   const c = clips[r.k], el = c.el;
   if (r.k !== bgActive) {
@@ -398,7 +440,7 @@ renderClips();
 
 
 /* ---------- saved reels (settings in localStorage, audio files in IndexedDB) ---------- */
-const TPL_NAME = { top: "Топ", new: "Новинки", day: "Трек дня", battle: "Батл", guess: "Вгадай" };
+const TPL_NAME = { top: "Топ", new: "Новинки", day: "Трек дня", battle: "Батл", guess: "Вгадай", live: "Лайв" };
 function idb() {
   return new Promise((res, rej) => { const r = indexedDB.open("ap-reels", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 }
@@ -458,6 +500,7 @@ function makeDesc() {
     case "day": head = `Трек дня 🔥 ${g}`; body = line(tr[0]); ask = "Заходить? Став 🔥 у коментарях 👇"; break;
     case "battle": head = `Цей чи цей? ${g} 🥊`; body = `A — ${line(tr[0])}\nB — ${line(tr[1])}`; ask = "Пиши A або B у коментарях 👇"; break;
     case "guess": head = `Вгадай трек 🎧 ${g}`; body = "Відповідь — у кінці відео. Але спершу напиши свою версію!"; ask = "Пиши артиста й назву в коментарях 👇"; break;
+    case "live": head = `Лайв за пультом 🎧 ${g}`; body = plan().map((p, k) => `${k + 1}. ${line(state.tracks[p.i])}`).join("\n"); ask = "Який із них забрав би в сет? Пиши номер 👇"; break;
     default: {
       const order = plan().map((p) => p.i);
       head = `Топ-${n} ${g} ${per} 🔥`.replace(/\s+/g, " ");
@@ -677,6 +720,7 @@ function scheduleAudio(dest, t0) {
 /* ---------- timeline helpers ---------- */
 // play order → [{ i (track index), start, len }]
 function plan() {
+  if (isLive()) return livePlan();
   const n = used(), out = []; let t = T0();
   const down = state.tpl === "top" || !state.tpl ? state.order === "down" : false;
   for (let k = 0; k < n; k++) {
@@ -688,11 +732,129 @@ function plan() {
   return out;
 }
 const playEndT = () => { const p = plan(); return p.length ? p[p.length - 1].start + p[p.length - 1].len : T0(); };
-const total = () => playEndT() + OUTRO();
+const total = () => isLive() ? liveDur() : playEndT() + OUTRO();
 // which play-slot a rank occupies
 const slotOfRank = (rank, n) => state.order === "down" ? n - rank : rank - 1;
 const ease = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return 1 - Math.pow(1 - x, 4); };
-const previewT = () => { const p = plan()[0]; return p ? p.start + 0.6 * p.len : T0(); };
+const previewT = () => { if (isLive()) return state.hook !== false ? 1.6 : 1; const p = plan()[0]; return p ? p.start + 0.6 * p.len : T0(); };
+
+/* ---------- live: the DJ's own video, its own sound, animation on top ---------- */
+// track.at = seconds in the source video, so changing the start point keeps the marks in place
+const liveFrom = () => (clips[0] && clips[0].from) || 0;
+function liveDur() {
+  const d = clips[0] && isFinite(clips[0].el.duration) ? clips[0].el.duration : 0;
+  const rest = d ? Math.max(0.5, d - liveFrom()) : 15, own = parseFloat(state.liveLen);
+  return Math.min(rest, own > 0 ? own : 90, 90);
+}
+function livePlan() {
+  const D = liveDur(), F = liveFrom(), a = [{ i: 0, start: 0 }];
+  for (let i = 1; i < used(); i++) { const x = parseFloat(state.tracks[i].at) - F; if (x > 0.2 && x < D) a.push({ i, start: x }); }
+  a.sort((p, q) => p.start - q.start);
+  a.forEach((p, k) => { p.len = (k + 1 < a.length ? a[k + 1].start : D) - p.start; p.audioLen = p.len; });
+  return a;
+}
+function liveInfo() {
+  const c = clips[0], d = c && c.el.duration;
+  $("liveInfo").textContent = !c ? "Зніми вертикально, з музикою, одним дублем на 15–25 секунд." : `${c.name}${d ? ` · ${d.toFixed(1)} с` : ""}${clips.length > 1 ? ". Для лайву береться лише перше відео." : ""}`;
+  $("markBtn").disabled = !c;
+}
+// beat from the real sound of the video: how far the low end jumps over its recent average
+let liveAn = null, liveBuf = null, liveAvg = 0, livePk = 0, liveP = 0, livePeak = 0;
+function liveNode(c) { // must first run inside a tap (iPhone)
+  if (!c.src) { c.src = ac().createMediaElementSource(c.el); c.gain = ac().createGain(); c.src.connect(c.gain); }
+  return c.gain;
+}
+function livePulse() {
+  if (!liveAn) return 0;
+  liveAn.getByteFrequencyData(liveBuf);
+  const hz = ac().sampleRate / liveAn.fftSize; let e = 0, n = 0, any = 0;
+  for (let k = 1; k * hz < 180; k++) { e += liveBuf[k]; n++; }
+  for (let k = 0; k < liveBuf.length; k++) if (liveBuf[k] > any) any = liveBuf[k];
+  livePeak = Math.max(livePeak, any); e /= Math.max(1, n);
+  liveAvg += (e - liveAvg) * 0.06; const j = Math.max(0, e - liveAvg);
+  livePk = Math.max(livePk * 0.995, j, 6);
+  liveP = Math.max(liveP * 0.8, j / livePk > 0.35 ? j / livePk : 0);
+  return liveP;
+}
+// time since the last transition (not counting the first track)
+function liveHit(t) { const p = livePlan().filter((x) => x.start > 0 && t >= x.start).pop(); return p ? t - p.start : 99; }
+// Everything stays inside x 60–900, y 250–1440: Instagram keeps its buttons right, the caption below, its header above
+const LX = 60, LR = 900;
+function drawLive(t) {
+  const P = livePlan(), D = liveDur(), hookEnd = state.hook !== false ? 2.5 : 0;
+  const k = P.findIndex((x, j) => t >= x.start && (j === P.length - 1 || t < P[j + 1].start));
+  const cur = P[k] || P[0], next = P[k + 1], hit = cur.start > 0 ? t - cur.start : 99, SLAM = Math.min(2.4, cur.len);
+  // side glow on the kick
+  const gl = 0.5 * PULSE + Math.max(0, 1 - hit / 0.8);
+  if (gl > 0.02) for (const side of [0, 1]) {
+    const g = ctx.createLinearGradient(side ? W : 0, 0, side ? W - 130 : 130, 0);
+    g.addColorStop(0, `rgba(200,255,0,${Math.min(0.75, gl * 0.7)})`); g.addColorStop(1, "rgba(200,255,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(side ? W - 130 : 0, 0, 130, H);
+  }
+  // brand
+  if (LOGO.complete) { const ls = 1 + 0.12 * PULSE; ctx.drawImage(LOGO, LX + 27 * (1 - ls), 252 + 24 * (1 - ls), 54 * ls, 48.6 * ls); }
+  ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = WHITE; ctx.font = `500 24px ${MONO}`; ctx.textBaseline = "middle"; spaced("ACTUAL POOL", LX + 72, 278, 6); ctx.restore();
+  // hook
+  if (t < hookEnd && hit > 90) {
+    const out = 1 - ease(t, hookEnd - 0.3, hookEnd); let fs = 104, ls;
+    const words = hookText().split(/\s+/).filter(Boolean);
+    for (;; fs -= 6) {
+      ctx.font = `800 ${fs}px ${SANS}`; ls = [""];
+      words.forEach((w) => { const c = ls[ls.length - 1], x = c ? c + " " + w : w; if (c && ctx.measureText(x).width > LR - LX) ls.push(w); else ls[ls.length - 1] = x; });
+      if ((ls.length <= 3 && ls.every((l) => ctx.measureText(l).width <= LR - LX)) || fs <= 48) break;
+    }
+    ls.forEach((l, j) => {
+      const p = t < 0.02 ? 0.6 : ease(t, j * 0.12 - 0.1, j * 0.12 + 0.3);
+      ctx.save(); ctx.globalAlpha = out * p; ctx.translate((1 - p) * -60, 0); ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 30;
+      ctx.fillStyle = j === ls.length - 1 ? LIME : WHITE; ctx.fillText(l, LX, 350 + fs * 0.8 + j * fs * 1.08); ctx.restore();
+    });
+  }
+  // countdown to the next track
+  const left = next ? next.start - t : 99;
+  if (state.liveCd !== false && left <= 3 && t >= hookEnd && hit > SLAM - 0.2) {
+    const num = Math.ceil(left), ph = num - left, a = Math.min(1, (3 - left) / 0.2), z = 1 + 0.5 * Math.pow(1 - Math.min(1, ph / 0.25), 3);
+    ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 30;
+    ctx.font = `700 46px ${SANS}`; ctx.fillStyle = WHITE; ctx.fillText("Наступний трек через", LX, 392);
+    ctx.translate(LX, 590); ctx.scale(z, z); ctx.font = `800 230px ${SANS}`; ctx.fillStyle = LIME; ctx.fillText(String(num), -6, 0); ctx.restore();
+  }
+  // the new track slams in
+  const tr = state.tracks[cur.i];
+  if (hit < SLAM) {
+    const p = ease(hit, 0, 0.28), out = 1 - ease(hit, SLAM - 0.3, SLAM), z = 1.5 - 0.5 * p + 0.02 * PULSE;
+    ctx.save(); ctx.globalAlpha = p * out; ctx.translate(LX, 460); ctx.scale(z, z); ctx.translate(-LX, -460);
+    ctx.shadowColor = "rgba(0,0,0,.75)"; ctx.shadowBlur = 34;
+    ctx.font = `600 46px ${SANS}`; ctx.fillStyle = WHITE; ctx.fillText(fit(tr.artist || "", LR - LX), LX, 392);
+    let fs = 108; ctx.font = `800 ${fs}px ${SANS}`; const w = Math.max(...(tr.title || " ").split(/\s+/).map((x) => ctx.measureText(x).width));
+    if (w > LR - LX) { fs = Math.max(54, Math.floor(fs * (LR - LX) / w)); ctx.font = `800 ${fs}px ${SANS}`; }
+    ctx.fillStyle = LIME; wrap2(tr.title || "", LR - LX).forEach((l, j) => ctx.fillText(l, LX, 410 + fs * 0.95 + j * fs * 1.05)); ctx.restore();
+  }
+  // small "now playing" plate the rest of the time
+  const top = state.livePos === "top", from = cur.start > 0 ? cur.start + SLAM - 0.2 : (top ? hookEnd : 0.4);
+  let pa = ease(t, from, from + 0.4); if (top && state.liveCd !== false && next && t >= hookEnd) pa *= 1 - ease(t, next.start - 3.2, next.start - 3);
+  if (pa > 0 && (tr.title || tr.artist)) {
+    const h = 132, y = top ? 340 : 1300, tw = 560; ctx.save(); ctx.globalAlpha = pa; ctx.translate((1 - pa) * -60, 0);
+    ctx.font = `700 42px ${SANS}`; const a = fit(tr.title || "", tw), wa = ctx.measureText(a).width;
+    ctx.font = `500 30px ${SANS}`; const b = fit(tr.artist || "", tw), wb = ctx.measureText(b).width, w = Math.max(wa, wb) + 170;
+    rr(LX, y, w, h, 30); ctx.fillStyle = "rgba(10,10,10,.72)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(200,255,0,${0.4 + 0.6 * PULSE})`; ctx.stroke();
+    for (let q = 0; q < 5; q++) { const bh = 12 + (0.35 + 0.65 * PULSE) * 46 * Math.abs(Math.sin(t * (7 + q * 2.3) + q * 1.4)); ctx.fillStyle = LIME; rr(LX + 32 + q * 15, y + h / 2 - bh / 2, 9, bh, 4); ctx.fill(); }
+    ctx.font = `500 30px ${SANS}`; ctx.fillStyle = "rgba(242,240,233,.75)"; ctx.fillText(b, LX + 130, y + 52);
+    ctx.font = `700 42px ${SANS}`; ctx.fillStyle = WHITE; ctx.fillText(a, LX + 130, y + 100); ctx.restore();
+  }
+  if (state.cta) { ctx.save(); ctx.translate(-60, 0); pill("Більше — t.me/ACTUALSORTERBOT", 1160, ease(t, D - 2.6, D - 2.1), true); ctx.restore(); }
+  if (hit < 0.22) { ctx.fillStyle = `rgba(200,255,0,${0.65 * (1 - hit / 0.22)})`; ctx.fillRect(-W, 0, W * 3, H); }
+}
+// lowest pixel of each template, used to fit it above Instagram's caption
+function layoutBottom(n) {
+  const c = state.cta;
+  return { new: c ? 1717 : 1590, day: c ? 1652 : 1280, battle: c ? 1772 : 1542, guess: 1652 }[state.tpl] || (c ? 1652 : n > 3 ? 1522 : 1426);
+}
+// preview only, never recorded: where Instagram puts its own buttons
+function drawGuide() {
+  ctx.save(); ctx.fillStyle = "rgba(255,60,90,.16)"; ctx.fillRect(0, 0, 1080, 220); ctx.fillRect(0, 1530, 1080, 390); ctx.fillRect(930, 960, 150, 570);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `64px ${SANS}`; ctx.fillStyle = WHITE;
+  ["♡", "💬", "➤", "⋯"].forEach((x, k) => ctx.fillText(x, 1005, 1040 + k * 140));
+  ctx.font = `600 34px ${SANS}`; ctx.fillText("Тут шапка Instagram", 540, 130); ctx.fillText("Тут нік і опис", 540, 1680); ctx.restore();
+}
 
 /* ---------- drawing ---------- */
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -730,7 +892,8 @@ function bgVideo(t) {
   const bgv = clips[bgActive] && clips[bgActive].el;
   if (!bgv || bgv.readyState < 2 || bgv.seeking) return false; // caller shows the last good frame instead
   const vw = bgv.videoWidth, vh = bgv.videoHeight; if (!vw) return false;
-  const z = (state.zoom || 100) / 100, sx = (state.shiftX || 0) / 100, sy = (state.shiftY || 0) / 100;
+  const lh = isLive() ? liveHit(t) : 99;
+  const z = (state.zoom || 100) / 100 * (isLive() ? 1 + 0.012 * PULSE + 0.14 * Math.exp(-lh / 0.13) : 1), sx = (state.shiftX || 0) / 100, sy = (state.shiftY || 0) / 100;
   const cover = Math.max(CW / vw, CH / vh);
   if (state.fit === "blur") {
     // cheap blur that works on every Safari: draw tiny, scale up
@@ -779,7 +942,7 @@ function wavePeaks(i, bins) {
 }
 function drawFrame(t) {
   const n = used();
-  PULSE = playing || t > 0 ? beatPulse(t) : 0;
+  PULSE = isLive() ? (playing ? livePulse() : 0) : playing || t > 0 ? beatPulse(t) : 0;
   if (clips.length) {
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, CW, CH);
     if (bgVideo(t)) { if (snap.width !== CW / 2 || snap.height !== CH / 2) { snap.width = CW / 2; snap.height = CH / 2; } snap.getContext("2d").drawImage(cv, 0, 0, CW / 2, CH / 2); snapOk = true; }
@@ -791,8 +954,16 @@ function drawFrame(t) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
   // the 9:16 layout, scaled into 4:5 / 1:1 and centred
   const k = CH / H; ctx.save(); ctx.translate((CW - W * k) / 2, 0); ctx.scale(k, k);
-  drawOverlay(t, n);
+  if (isLive()) drawLive(t);
+  else {
+    if (CH === H) { // Reels: shrink the layout out from under Instagram's header, buttons and caption
+      const s = Math.min(0.88, 1270 / (layoutBottom(n) - 166));
+      ctx.translate(50 - 60 * s, 240 - 166 * s); ctx.scale(s, s);
+    }
+    drawOverlay(t, n);
+  }
   ctx.restore();
+  if (state.guide && !recording && CH === H) drawGuide();
 }
 function drawOverlay(t, n) {
   const hk = HK();
@@ -838,7 +1009,7 @@ function drawOverlay(t, n) {
 function drawHook(t, hk) {
   const out = 1 - ease(t, hk - 0.28, hk);
   ctx.save(); ctx.globalAlpha = out;
-  ctx.fillStyle = "rgba(0,0,0,.38)"; ctx.fillRect(-W, 0, W * 3, H);
+  ctx.fillStyle = "rgba(0,0,0,.38)"; ctx.fillRect(-W, -H, W * 3, H * 3);
   if (LOGO.complete) { const ls = 1 + 0.12 * PULSE; ctx.drawImage(LOGO, 70 + 33 * (1 - ls), 166 + 30 * (1 - ls), 66 * ls, 66 * 0.9 * ls); }
   ctx.fillStyle = WHITE; ctx.globalAlpha = out * 0.85; ctx.font = `500 26px ${MONO}`; ctx.textBaseline = "middle";
   spaced("ACTUAL POOL", 152, 196, 7); ctx.textBaseline = "alphabetic"; ctx.globalAlpha = out;
@@ -959,7 +1130,7 @@ function drawHero(t) {
     }
     // flash on reveal
     const fl = t - (sl.start + sl.len);
-    if (fl >= 0 && fl < 0.25) { ctx.save(); ctx.globalAlpha = 0.5 * (1 - fl / 0.25); ctx.fillStyle = LIME; ctx.fillRect(-1000, 0, W + 2000, H); ctx.restore(); }
+    if (fl >= 0 && fl < 0.25) { ctx.save(); ctx.globalAlpha = 0.5 * (1 - fl / 0.25); ctx.fillStyle = LIME; ctx.fillRect(-1000, -H, W + 2000, H * 3); ctx.restore(); }
     pill("Вгадав? Пиши в коментарях 👇", 1420, ease(t, sl.start + sl.len + 0.4, sl.start + sl.len + 1.0), false);
   }
 }
@@ -1073,12 +1244,14 @@ function drawCard(i, y, ch, p, active, prog, dim, label, rev = 1, until = 0) {
 }
 
 /* ---------- playback & export ---------- */
-let playing = false, raf = 0;
+let playing = false, raf = 0, recording = false, marking = 0;
 function setStatus(s) { $("status").textContent = s; }
 const TYPES = ["video/mp4;codecs=avc1.4D0032,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
 async function run(record, ti = 0) {
   if (playing) return;
-  playing = true; $("play").disabled = $("rec").disabled = true; $("done").classList.remove("show");
+  const L = isLive() ? clips[0] : null;
+  if (isLive() && !L) { setStatus("Спершу вибери відео зі звуком."); return; }
+  playing = true; recording = record; $("play").disabled = $("rec").disabled = true; $("done").classList.remove("show");
   const A = ac(); if (A.state === "suspended") await A.resume();
   const dest = A.createMediaStreamDestination();
   const out = A.createGain(); out.connect(dest); out.connect(A.destination);
@@ -1086,6 +1259,14 @@ async function run(record, ti = 0) {
   const keep = A.createOscillator(), kg = A.createGain(); kg.gain.value = 0.0003; keep.frequency.value = 30;
   keep.connect(kg); kg.connect(dest); keep.start();
   bgActive = -1;
+  if (L) {
+    const g = liveNode(L); L.el.pause(); L.el.muted = false; L.el.volume = 1;
+    g.gain.cancelScheduledValues(0); g.gain.value = 1; g.connect(out);
+    liveAn = A.createAnalyser(); liveAn.fftSize = 2048; liveAn.smoothingTimeConstant = 0.2; liveBuf = new Uint8Array(liveAn.frequencyBinCount); g.connect(liveAn);
+    liveAvg = livePk = liveP = livePeak = 0;
+    await new Promise((r) => { const d = () => { clearTimeout(to); L.el.removeEventListener("seeked", d); r(); }, to = setTimeout(d, 3000); L.el.addEventListener("seeked", d); L.el.currentTime = L.from; });
+    try { await L.el.play(); } catch (e) { g.disconnect(); keep.stop(); liveAn = null; playing = recording = false; endMark(); $("play").disabled = $("rec").disabled = false; setStatus("Відео не запустилося. Натисни ще раз."); return; }
+  }
   let rec = null, chunks = [], mime = "", failed = false;
   if (record) {
     const vs = cv.captureStream(30);
@@ -1093,26 +1274,36 @@ async function run(record, ti = 0) {
     while (ti < TYPES.length && !(window.MediaRecorder && MediaRecorder.isTypeSupported(TYPES[ti]))) ti++;
     mime = TYPES[ti] || "";
     try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12e6 }); }
-    catch (e) { setStatus("Цей браузер не вміє записувати відео. Відкрий сторінку в Safari або Chrome."); playing = false; $("play").disabled = $("rec").disabled = false; return; }
+    catch (e) { setStatus("Цей браузер не вміє записувати відео. Відкрий сторінку в Safari або Chrome."); playing = recording = false; if (L) { L.el.pause(); L.gain.disconnect(); liveAn = null; } $("play").disabled = $("rec").disabled = false; return; }
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onerror = () => { failed = true; };
     rec.start(250);
   }
   const t0 = A.currentTime + 0.05;
-  const srcs = scheduleAudio(out, t0);
-  const dur = total();
+  const srcs = L ? [] : scheduleAudio(out, t0);
+  const dur = total(); let lastT = -1, lastAt = performance.now(), faded = false;
   const tick = () => {
-    const t = A.currentTime - t0;
+    let t = A.currentTime - t0;
+    if (L) { // the video is the clock: hands and sound can't drift apart
+      t = L.el.currentTime - L.from;
+      if (Math.abs(t - lastT) > 0.001) { lastT = t; lastAt = performance.now(); }
+      else if (performance.now() - lastAt > 6000) { stalled = true; finish(); return; }
+      if (L.el.paused && !L.el.ended) L.el.play().catch(() => {});
+      if (!faded && dur - t < 0.25) { faded = true; L.gain.gain.setValueAtTime(1, A.currentTime); L.gain.gain.linearRampToValueAtTime(0, A.currentTime + Math.max(0.05, dur - t)); }
+    }
     drawFrame(Math.max(0, t));
     if (record) setStatus(`Записую… ${Math.max(0, Math.ceil(dur - t))} с`);
-    if (t < dur) raf = setTimeout(tick, 1000 / 30);
+    if (t < dur - (L ? 0.02 : 0) && !(L && L.el.ended)) raf = setTimeout(tick, 1000 / 30);
     else finish();
   };
+  let stalled = false;
   const finish = () => {
+    const silent = L && livePeak < 8;
+    if (L) { L.el.pause(); L.el.muted = true; L.gain.disconnect(); liveAn = null; endMark(); }
     srcs.forEach((s) => { try { s.stop(); } catch (e) {} });
     try { keep.stop(); } catch (e) {}
-    clips.forEach((c) => c.el.pause()); playing = false; $("play").disabled = $("rec").disabled = false;
-    if (!record) { setStatus(""); return; }
+    clips.forEach((c) => c.el.pause()); playing = recording = false; $("play").disabled = $("rec").disabled = false;
+    if (!record) { setStatus(silent ? "У цьому відео не чути звуку. Перевір, чи воно зі звуком." : ""); drawFrame(previewT()); return; }
     if (failed || rec.state === "inactive") {
       if (ti + 1 < TYPES.length) { setStatus("Пробую інший формат…"); setTimeout(() => run(true, ti + 1), 300); }
       else setStatus("Не вдалося записати відео в цьому браузері.");
@@ -1128,6 +1319,8 @@ async function run(record, ti = 0) {
       $("share").style.display = navigator.canShare && navigator.canShare({ files: [lastFile] }) ? "" : "none";
       $("done").classList.add("show");
       setStatus(ext === "webm" ? "Готово (формат WebM — для Instagram краще відкрити сторінку в Safari на iPhone)." : "Готово ✓");
+      if (stalled) setStatus("Відео зависло посередині, запис неповний. Спробуй ще раз.");
+      else if (silent) setStatus("Записав, але звуку у відео не чути. Перевір файл перед публікацією.");
       $("done").scrollIntoView({ behavior: "smooth", block: "center" });
     };
     rec.stop();
@@ -1136,8 +1329,26 @@ async function run(record, ti = 0) {
 }
 let lastFile = null;
 const warmClips = () => clips.forEach((c) => { c.el.muted = true; c.el.play().then(() => { if (!playing || clips[bgActive] !== c) c.el.pause(); }).catch(() => {}); });
-$("play").onclick = () => { warmClips(); run(false); };
-$("rec").onclick = () => { warmClips(); run(true); };
+// a tap unlocks sound for the video; the gain node isn't connected yet, so nothing is heard here
+const warmLive = () => { const c = clips[0]; if (c) { liveNode(c); c.el.muted = false; c.el.play().catch(() => {}); } };
+const warm = () => (isLive() ? warmLive() : warmClips());
+$("play").onclick = () => { warm(); run(false); };
+$("rec").onclick = () => { warm(); run(true); };
+function endMark() { if (!marking) return; marking = 0; $("tapMark").style.display = "none"; save(); renderForm(); }
+$("markBtn").onclick = () => {
+  if (playing || !clips[0]) return;
+  for (let i = 1; i < state.tracks.length; i++) state.tracks[i].at = "";
+  marking = 1; $("tapMark").style.display = ""; document.querySelector(".stage").scrollIntoView({ behavior: "smooth", block: "start" });
+  warm(); run(false);
+};
+const tapMark = () => {
+  if (!marking || !playing || marking > 7) return;
+  const at = clips[0].el.currentTime - 0.12; // finger reaction
+  if (at - liveFrom() < 0.3) return;
+  if (marking >= used()) { state.liveN = marking + 1; ensureTracks(); }
+  state.tracks[marking].at = at.toFixed(2); marking++; save();
+};
+$("tapMark").onclick = tapMark; cv.onclick = tapMark;
 $("share").onclick = async () => { try { await navigator.share({ files: [lastFile] }); } catch (e) {} };
 
 applyFmt();
